@@ -1,20 +1,24 @@
 package com.studentmanagmentsystem.service;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.dao.StudentDAO;
+import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 
 public class StudentService {
 
 	private StudentDAO studentDAO;
+	private CourseDAO courseDAO;
 
 	/**
-	 * Creates a StudentService with the specified data access object
-	 * 
-	 * @param studentDAO the data access implementation used to manage students
+	 * Creates a StudentService with the specified DAOs.
 	 */
-	public StudentService(StudentDAO studentDAO) {
+	public StudentService(StudentDAO studentDAO, CourseDAO courseDAO) {
 		this.studentDAO = studentDAO;
+		this.courseDAO = courseDAO;
 	}
 
 	/**
@@ -60,7 +64,7 @@ public class StudentService {
 	}
 
 	public Student findStudentByNationalId(String nationalId) {
-
+		getValidNationalId(nationalId);
 		return studentDAO.findStudentByNationalId(nationalId);
 
 	}
@@ -105,6 +109,94 @@ public class StudentService {
 
 		return studentDAO.deleteStudent(nationalId);
 
+	}
+
+	/**
+	 * Adds a course to a student
+	 */
+	public boolean addCourseToStudent(String nationalId, String courseCode) {
+
+		getValidNationalId(nationalId);
+		Student student = studentDAO.findStudentByNationalId(nationalId);
+
+		if (student == null) {
+			return false;
+		}
+
+		Course course = courseDAO.findCourseByCode(courseCode);
+
+		if (course == null) {
+			return false;
+		}
+
+		if (student.getCourses().contains(course)) {
+			return false;
+		}
+
+		student.getCourses().add(course);
+
+		return true;
+	}
+
+	/**
+	 * Removes a course from a student.
+	 */
+	public boolean removeCourseFromStudent(String nationalId, String courseCode) {
+
+		getValidNationalId(nationalId);
+
+		Student student = studentDAO.findStudentByNationalId(nationalId);
+
+		if (student == null) {
+			return false;
+		}
+
+		Course course = courseDAO.findCourseByCode(courseCode);
+
+		if (course == null) {
+			return false;
+		}
+
+		return student.getCourses().remove(course);
+	}
+
+	/**
+	 * Retrieves all courses registered by a student.
+	 */
+	public List<Course> getStudentCourses(String nationalId) {
+
+		getValidNationalId(nationalId);
+
+		Student student = studentDAO.findStudentByNationalId(nationalId);
+
+		if (student == null) {
+			return new ArrayList<>();
+		}
+
+		return new ArrayList<>(student.getCourses());
+	}
+
+	/**
+	 * Retrieves all students registered in a specific course.
+	 */
+	public List<Student> getStudentsByCourse(String courseCode) {
+
+		List<Student> studentsByCourse = new ArrayList<>();
+
+		Course course = courseDAO.findCourseByCode(courseCode);
+
+		if (course == null) {
+			return studentsByCourse;
+		}
+
+		for (Student student : studentDAO.getAllStudents()) {
+
+			if (student.getCourses().contains(course)) {
+				studentsByCourse.add(student);
+			}
+		}
+
+		return studentsByCourse;
 	}
 
 	public String studentStatus(double grade) {

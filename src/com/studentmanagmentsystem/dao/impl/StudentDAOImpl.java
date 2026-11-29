@@ -67,13 +67,15 @@ public class StudentDAOImpl implements StudentDAO {
 	@Override
 	public boolean updateStudent(String nationalId, Student updatedStudent) {
 
-		for (int i = 0; i < students.size(); i++) {
+		Student existingStudent = findStudentByNationalId(nationalId);
 
-			if (students.get(i).getNationalId().equals(nationalId)) {
+		if (existingStudent != null) {
 
-				students.set(i, updatedStudent);
-				return true;
-			}
+			existingStudent.setName(updatedStudent.getName());
+			existingStudent.setAge(updatedStudent.getAge());
+			existingStudent.setGrade(updatedStudent.getGrade());
+
+			return true;
 		}
 
 		return false;
