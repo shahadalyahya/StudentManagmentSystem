@@ -7,6 +7,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.model.Course;
+import com.studentmanagmentsystem.validation.courseValidation;
 
 public class CourseService {
 
@@ -22,7 +23,7 @@ public class CourseService {
 
 		logger.debug("Starting course addition");
 
-		validateCourse(course);
+		courseValidation.validateCourse(course);
 
 		if (courseDAO.findCourseByCode(course.getCourseCode()) != null) {
 
@@ -55,7 +56,7 @@ public class CourseService {
 	 */
 	public Course findCourseByCode(String courseCode) {
 
-		validateCourseCode(courseCode);
+		courseValidation.validateCourseCode(courseCode);
 
 		logger.debug("Searching for course: {}", courseCode);
 
@@ -77,7 +78,7 @@ public class CourseService {
 
 	    logger.info("Entering updateCourse method");
 
-	    validateCourseCode(courseCode);
+	    courseValidation.validateCourseCode(courseCode);
 
 	    logger.debug("Course code validated successfully: {}", courseCode);
 
@@ -90,7 +91,7 @@ public class CourseService {
 
 	    logger.info("Entering deleteCourse method");
 
-	    validateCourseCode(courseCode);
+	    courseValidation.validateCourseCode(courseCode);
 
 	    logger.debug("Course code validated successfully: {}", courseCode);
 
@@ -99,42 +100,6 @@ public class CourseService {
 	    logger.info("Exiting deleteCourse method");
 	}
 
-	/**
-	 * Validates the course object and its required fields
-	 *
-	 * @param course the course to be validated
-	 */
-	private void validateCourse(Course course) {
 
-		if (course == null) {
-
-			logger.warn("Course validation failed: Course is null.");
-
-			throw new IllegalArgumentException("Course cannot be null");
-		}
-
-		validateCourseCode(course.getCourseCode());
-
-		if (course.getCourseName() == null || course.getCourseName().trim().isEmpty()) {
-
-			logger.warn("Course validation failed: Course name is empty. Code: {}", course.getCourseCode());
-
-			throw new IllegalArgumentException("Course name cannot be empty");
-		}
-	}
-
-	/**
-	 * Validates that the course code is not null or empty
-	 *
-	 * @param courseCode the course code to be validated
-	 */
-	private void validateCourseCode(String courseCode) {
-
-		if (courseCode == null || courseCode.trim().isEmpty()) {
-
-			logger.warn("Course code validation failed: Code is null or empty.");
-
-			throw new IllegalArgumentException("Course code cannot be empty");
-		}
-	}
+	
 }
