@@ -14,6 +14,7 @@ import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.service.CourseService;
 import com.studentmanagmentsystem.service.StudentService;
+import com.studentmanagmentsystem.validation.StudentValidation;
 import com.studentmanagmentsystem.dao.StudentDAO;
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.dao.impl.StudentDBDAOImpl;
@@ -201,7 +202,7 @@ public class Main {
 
 		while (true) {
 			try {
-				return studentService.getValidNationalId(nationalId);
+				return StudentValidation.getValidNationalId(nationalId);
 
 			} catch (IllegalArgumentException e) {
 

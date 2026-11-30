@@ -3,10 +3,12 @@ package com.studentmanagmentsystem.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.studentmanagmentsystem.constants.db.Tables.Students;
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.dao.StudentDAO;
 import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
+import com.studentmanagmentsystem.validation.StudentValidation;
 
 public class StudentService {
 
@@ -29,7 +31,7 @@ public class StudentService {
 	 */
 	public void addStudent(Student student) {
 
-		getValidNationalId(student.getNationalId());
+		StudentValidation.getValidNationalId(student.getNationalId());
 
 		if (studentDAO.findStudentByNationalId(student.getNationalId()) != null) {
 
@@ -37,22 +39,9 @@ public class StudentService {
 
 		}
 
-		if (student.getName() == null || student.getName().trim().isEmpty()) {
-
-			throw new IllegalArgumentException("Name cannot be empty");
-
-		}
-
-		if (student.getAge() <= 0) {
-
-			throw new IllegalArgumentException("Age must be greater than zero");
-
-		}
-
-		if (student.getGrade() < 0 || student.getGrade() > 100) {
-			throw new IllegalArgumentException("Grade must be between 0 and 100");
-
-		}
+		StudentValidation.getValidName(student.getName());
+		StudentValidation.getValidAge(student.getAge());
+		StudentValidation.getValidGrade(student.getGrade());
 
 		studentDAO.addStudent(student);
 
@@ -64,7 +53,8 @@ public class StudentService {
 	}
 
 	public Student findStudentByNationalId(String nationalId) {
-		getValidNationalId(nationalId);
+		StudentValidation.getValidNationalId(nationalId);
+		
 		return studentDAO.findStudentByNationalId(nationalId);
 
 	}
@@ -79,23 +69,10 @@ public class StudentService {
 
 		}
 
-		if (name == null || name.trim().isEmpty()) {
-
-			return false;
-
-		}
-
-		if (age <= 0) {
-
-			return false;
-
-		}
-
-		if (grade < 0 || grade > 100) {
-
-			return false;
-
-		}
+		StudentValidation.getValidName(student.getName());
+		StudentValidation.getValidAge(student.getAge());
+		StudentValidation.getValidGrade(student.getGrade());
+		
 
 		student.setName(name);
 		student.setAge(age);
@@ -116,7 +93,7 @@ public class StudentService {
 	 */
 	public boolean addCourseToStudent(String nationalId, String courseCode) {
 
-		getValidNationalId(nationalId);
+		StudentValidation.getValidNationalId(nationalId);
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
 		if (student == null) {
@@ -143,7 +120,7 @@ public class StudentService {
 	 */
 	public boolean removeCourseFromStudent(String nationalId, String courseCode) {
 
-		getValidNationalId(nationalId);
+		StudentValidation.getValidNationalId(nationalId);
 
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
@@ -165,7 +142,7 @@ public class StudentService {
 	 */
 	public List<Course> getStudentCourses(String nationalId) {
 
-		getValidNationalId(nationalId);
+		StudentValidation.getValidNationalId(nationalId);
 
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
@@ -229,28 +206,6 @@ public class StudentService {
 
 		}
 
-	}
-
-	public String getValidNationalId(String nationalId) {
-
-		if (nationalId == null || nationalId.trim().isEmpty()) {
-			throw new IllegalArgumentException("National ID cannot be empty");
-		}
-
-		if (nationalId.length() != 10) {
-			throw new IllegalArgumentException("National ID must contain exactly 10 digits");
-		}
-
-		if (!nationalId.matches("[12][0-9]{9}")) {
-
-			if (!nationalId.matches("[12].*")) {
-				throw new IllegalArgumentException("National ID must start with 1 or 2");
-			}
-
-			throw new IllegalArgumentException("National ID must contain digits only");
-		}
-
-		return nationalId;
 	}
 
 }
