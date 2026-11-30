@@ -14,7 +14,7 @@ public class StudentService {
 	private CourseDAO courseDAO;
 
 	/**
-	 * Creates a StudentService with the specified DAOs.
+	 * Creates a StudentService with the specified DAOs
 	 */
 	public StudentService(StudentDAO studentDAO, CourseDAO courseDAO) {
 		this.studentDAO = studentDAO;
