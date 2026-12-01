@@ -3,7 +3,7 @@ package com.studentmanagmentsystem.service;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.studentmanagmentsystem.constants.db.Tables.Students;
+import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.dao.StudentDAO;
 import com.studentmanagmentsystem.model.Course;
@@ -34,9 +34,7 @@ public class StudentService {
 		StudentValidation.getValidNationalId(student.getNationalId());
 
 		if (studentDAO.findStudentByNationalId(student.getNationalId()) != null) {
-
-			throw new IllegalArgumentException("This National ID already exists!");
-
+			throw new IllegalArgumentException(ErrorMessage.DATA_ALREADY_EXISTS);
 		}
 
 		StudentValidation.getValidName(student.getName());
@@ -44,19 +42,15 @@ public class StudentService {
 		StudentValidation.getValidGrade(student.getGrade());
 
 		studentDAO.addStudent(student);
-
 	}
 
 	public List<Student> getAllStudents() {
 		return studentDAO.getAllStudents();
-
 	}
 
 	public Student findStudentByNationalId(String nationalId) {
 		StudentValidation.getValidNationalId(nationalId);
-		
 		return studentDAO.findStudentByNationalId(nationalId);
-
 	}
 
 	public boolean updateStudent(String nationalId, String name, int age, double grade) {
@@ -64,28 +58,22 @@ public class StudentService {
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
 		if (student == null) {
-
 			return false;
-
 		}
 
 		StudentValidation.getValidName(student.getName());
 		StudentValidation.getValidAge(student.getAge());
 		StudentValidation.getValidGrade(student.getGrade());
-		
 
 		student.setName(name);
 		student.setAge(age);
 		student.setGrade(grade);
 
 		return studentDAO.updateStudent(nationalId, student);
-
 	}
 
 	public boolean deleteStudent(String nationalId) {
-
 		return studentDAO.deleteStudent(nationalId);
-
 	}
 
 	/**
@@ -94,6 +82,7 @@ public class StudentService {
 	public boolean addCourseToStudent(String nationalId, String courseCode) {
 
 		StudentValidation.getValidNationalId(nationalId);
+
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
 		if (student == null) {
@@ -111,7 +100,6 @@ public class StudentService {
 		}
 
 		student.getCourses().add(course);
-
 		return true;
 	}
 
@@ -159,7 +147,6 @@ public class StudentService {
 	public List<Student> getStudentsByCourse(String courseCode) {
 
 		List<Student> studentsByCourse = new ArrayList<>();
-
 		Course course = courseDAO.findCourseByCode(courseCode);
 
 		if (course == null) {
@@ -167,7 +154,6 @@ public class StudentService {
 		}
 
 		for (Student student : studentDAO.getAllStudents()) {
-
 			if (student.getCourses().contains(course)) {
 				studentsByCourse.add(student);
 			}
@@ -177,35 +163,21 @@ public class StudentService {
 	}
 
 	public String studentStatus(double grade) {
-
 		return grade >= 60 ? "Passed" : "Failed";
-
 	}
 
 	public String getGradeLevel(double grade) {
 
 		if (grade >= 90) {
-
 			return "Excellent";
-
 		} else if (grade >= 80) {
-
 			return "Very Good";
-
 		} else if (grade >= 70) {
-
 			return "Good";
-
 		} else if (grade >= 60) {
-
 			return "Pass";
-
 		} else {
-
 			return "Fail";
-
 		}
-
 	}
-
 }

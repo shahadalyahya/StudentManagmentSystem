@@ -1,8 +1,11 @@
+
 package com.studentmanagmentsystem.util;
 
 import java.util.Properties;
 import java.io.InputStream;
 import java.io.IOException;
+
+import com.studentmanagmentsystem.constants.ErrorMessage;
 
 public class ConfigLoader {
 
@@ -12,13 +15,13 @@ public class ConfigLoader {
 		try (InputStream input = ConfigLoader.class.getClassLoader().getResourceAsStream("config.properties")) {
 
 			if (input == null) {
-				throw new IllegalStateException("Config file not found");
+				throw new IllegalStateException(ErrorMessage.CONFIG_ERROR);
 			}
 
 			properties.load(input);
 
 		} catch (IOException e) {
-			throw new IllegalStateException("Failed to load config", e);
+			throw new IllegalStateException(ErrorMessage.CONFIG_ERROR, e);
 		}
 	}
 

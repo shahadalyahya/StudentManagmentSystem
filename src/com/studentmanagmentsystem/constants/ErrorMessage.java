@@ -1,0 +1,33 @@
+package com.studentmanagmentsystem.constants;
+
+public final class ErrorMessage {
+
+	private ErrorMessage() {
+
+	}
+
+	// Database Errors
+	public static final String DATABASE_ERROR = "Database operation failed";
+
+	public static final String DATABASE_CONNECTION_ERROR = "Database connection failed";
+
+	// Data Errors
+	public static final String DATA_NOT_FOUND = "Requested data was not found";
+
+	public static final String DATA_INSERT_ERROR = "Failed to insert data";
+
+	public static final String DATA_UPDATE_ERROR = "Failed to update data";
+
+	public static final String DATA_DELETE_ERROR = "Failed to delete data";
+
+	// General Errors
+	public static final String INVALID_INPUT = "Invalid input";
+
+	public static final String UNEXPECTED_ERROR = "An unexpected error occurred";
+
+	public static final String CONFIG_ERROR = "Configuration loading failed";
+
+	public static final String DATA_ALREADY_EXISTS = "Data already exists";
+
+	public static final String FILE_OPERATION_ERROR = "File operation failed";
+}

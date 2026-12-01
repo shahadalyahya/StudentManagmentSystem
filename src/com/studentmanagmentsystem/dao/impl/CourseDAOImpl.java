@@ -6,6 +6,7 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.model.Course;
 
@@ -17,7 +18,6 @@ public class CourseDAOImpl implements CourseDAO {
 	public CourseDAOImpl() {
 		this.courses = new ArrayList<>();
 		logger.info("CourseDAOImpl initialized successfully");
-
 	}
 
 	@Override
@@ -26,14 +26,11 @@ public class CourseDAOImpl implements CourseDAO {
 		logger.debug("Attempting to add course: {}", course.getCourseCode());
 
 		if (findCourseByCode(course.getCourseCode()) != null) {
-
 			logger.warn("Course already exists. Course code: {}", course.getCourseCode());
-
-			throw new IllegalArgumentException("Course already exists");
+			throw new IllegalArgumentException(ErrorMessage.DATA_ALREADY_EXISTS);
 		}
 
 		courses.add(course);
-
 		logger.info("Course added successfully. Course code: {}", course.getCourseCode());
 	}
 
@@ -43,67 +40,57 @@ public class CourseDAOImpl implements CourseDAO {
 		logger.debug("Searching for course. Course code: {}", courseCode);
 
 		for (Course course : courses) {
-
 			if (course.getCourseCode().equals(courseCode)) {
-
 				logger.debug("Course found. Course code: {}", courseCode);
-
 				return course;
 			}
 		}
 
 		logger.debug("Course not found. Course code: {}", courseCode);
-
 		return null;
 	}
 
 	@Override
 	public List<Course> getAllCourses() {
-
 		logger.info("Retrieving all courses. Total courses: {}", courses.size());
-
 		return new ArrayList<>(courses);
 	}
 
 	@Override
 	public Course updateCourse(String courseCode, String name) {
 
-	    logger.info("Entering updateCourse method");
+		logger.info("Entering updateCourse method");
 
-	    Course course = findCourseByCode(courseCode);
+		Course course = findCourseByCode(courseCode);
 
-	    if (course == null) {
-	        logger.warn("Course not found. Course code: {}", courseCode);
-	        throw new IllegalArgumentException("Course not found");
-	    }
+		if (course == null) {
+			logger.warn("Course not found. Course code: {}", courseCode);
+			throw new IllegalArgumentException(ErrorMessage.DATA_NOT_FOUND);
+		}
 
-	    course.setCourseName(name);
+		course.setCourseName(name);
 
-	    logger.info("Course updated successfully. Course code: {}", courseCode);
+		logger.info("Course updated successfully. Course code: {}", courseCode);
+		logger.info("Exiting updateCourse method");
 
-	    logger.info("Exiting updateCourse method");
-
-	    return course;
+		return course;
 	}
 
 	@Override
 	public void deleteCourse(String courseCode) {
 
-	    logger.info("Entering deleteCourse method");
+		logger.info("Entering deleteCourse method");
 
-	    Course course = findCourseByCode(courseCode);
+		Course course = findCourseByCode(courseCode);
 
-	    if (course == null) {
-	        logger.warn("Course not found. Course code: {}", courseCode);
-	        throw new IllegalArgumentException("Course not found");
-	    }
+		if (course == null) {
+			logger.warn("Course not found. Course code: {}", courseCode);
+			throw new IllegalArgumentException(ErrorMessage.DATA_NOT_FOUND);
+		}
 
-	    courses.remove(course);
+		courses.remove(course);
 
-	    logger.info("Course deleted successfully. Course code: {}", courseCode);
-
-	    logger.info("Exiting deleteCourse method");
+		logger.info("Course deleted successfully. Course code: {}", courseCode);
+		logger.info("Exiting deleteCourse method");
 	}
-	
-	
 }

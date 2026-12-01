@@ -6,7 +6,7 @@ import java.util.Scanner;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
+import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.dao.impl.CourseDAOImpl;
 import com.studentmanagmentsystem.dao.impl.FileStudentDAOImpl;
 import com.studentmanagmentsystem.dao.impl.StudentDAOImpl;
@@ -81,7 +81,7 @@ public class Main {
 		List<Student> students = studentService.getAllStudents();
 		if (students.isEmpty()) {
 
-			System.out.println("No students found");
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
 			return;
 
@@ -108,7 +108,7 @@ public class Main {
 
 		} else {
 
-			System.out.println("Student not found!");
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
 		}
 
@@ -150,7 +150,7 @@ public class Main {
 
 			} else {
 
-				System.out.println("Invalid student data! Please try again");
+				System.out.println(ErrorMessage.INVALID_INPUT);
 
 			}
 
@@ -165,7 +165,7 @@ public class Main {
 
 		if (student == null) {
 
-			System.out.println("Student not found!");
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
 			return;
 
@@ -189,7 +189,7 @@ public class Main {
 
 		} else {
 
-			System.out.println("Invalid choice! Please enter Y or N");
+			System.out.println(ErrorMessage.INVALID_INPUT);
 
 		}
 
@@ -206,8 +206,7 @@ public class Main {
 
 			} catch (IllegalArgumentException e) {
 
-				System.out.println("Invalid National ID!");
-				System.out.println(e.getMessage());
+				System.out.println(ErrorMessage.INVALID_INPUT);
 
 				System.out.print("Enter National ID again: ");
 				nationalId = scanner.nextLine();
@@ -283,7 +282,7 @@ public class Main {
 
 				logger.warn("Course not found. Course Code: {}", courseCode);
 
-				System.out.println("\nCourse not found.");
+				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
 
 		} catch (IllegalArgumentException e) {
@@ -304,7 +303,7 @@ public class Main {
 
 			logger.info("No courses found.");
 
-			System.out.println("No courses available.");
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
 			return;
 		}
@@ -394,7 +393,7 @@ public class Main {
 				logger.info("Course {} added to student {}", courseCode, nationalId);
 				System.out.println("Student registered successfully!");
 			} else {
-				System.out.println("Student or course not found, or student is already registered");
+				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
 
 		} catch (IllegalArgumentException e) {
@@ -417,7 +416,7 @@ public class Main {
 				logger.info("Course {} removed from student {}", courseCode, nationalId);
 				System.out.println("Course removed successfully!");
 			} else {
-				System.out.println("Student, course, or registration not found");
+				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
 
 		} catch (IllegalArgumentException e) {
@@ -434,7 +433,7 @@ public class Main {
 			Student student = studentService.findStudentByNationalId(nationalId);
 
 			if (student == null) {
-				System.out.println("Student not found!");
+				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 				return;
 			}
 
@@ -443,7 +442,7 @@ public class Main {
 			System.out.println("\nCourses registered by " + student.getName());
 
 			if (courses.isEmpty()) {
-				System.out.println("No courses registered");
+				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 				return;
 			}
 
@@ -464,7 +463,7 @@ public class Main {
 		List<Student> students = studentService.getStudentsByCourse(courseCode);
 
 		if (students.isEmpty()) {
-			System.out.println("No students found in this course");
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			return;
 		}
 
@@ -501,7 +500,7 @@ public class Main {
 
 		} catch (Exception e) {
 			logger.error("Failed to add student to database", e);
-			System.out.println("Error: " + e.getMessage());
+			System.out.println(ErrorMessage.DATABASE_ERROR);
 		}
 	}
 
@@ -510,7 +509,7 @@ public class Main {
 		List<Student> students = studentDBDAO.getAllStudents();
 
 		if (students.isEmpty()) {
-			System.out.println("No students found!");
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			return;
 		}
 
@@ -533,7 +532,7 @@ public class Main {
 			System.out.println(showStudentInfo(student));
 			logger.info("Student found in database: {}", id);
 		} else {
-			System.out.println("Student not found!");
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			logger.warn("Student not found in database: {}", id);
 		}
 	}
@@ -562,7 +561,7 @@ public class Main {
 			System.out.println("Student updated successfully!");
 		} else {
 			logger.warn("Student not found for database update: {}", id);
-			System.out.println("Student not found!");
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 		}
 	}
 
@@ -578,7 +577,7 @@ public class Main {
 			System.out.println("Student deleted successfully!");
 		} else {
 			logger.warn("Student not found for database deletion: {}", id);
-			System.out.println("Student not found!");
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 		}
 	}
 
@@ -628,14 +627,14 @@ public class Main {
 
 				default:
 					logger.warn("Invalid main menu option: {}", option);
-					System.out.println("Invalid option");
+					System.out.println(ErrorMessage.INVALID_INPUT);
 				}
 
 			} catch (InputMismatchException e) {
 
 				logger.warn("Invalid input in Main Menu. A number was expected");
 
-				System.out.println("Please enter a valid number");
+				System.out.println(ErrorMessage.INVALID_INPUT);
 				scanner.nextLine();
 			}
 		}
@@ -710,7 +709,7 @@ public class Main {
 
 				default:
 					logger.warn("Invalid Student menu option: {}", option);
-					System.out.println("\nInvalid option. Please try again");
+					System.out.println(ErrorMessage.INVALID_INPUT);
 				}
 
 			} catch (InputMismatchException e) {
@@ -720,7 +719,7 @@ public class Main {
 				scanner.nextLine();
 				option = -1;
 
-				System.out.println("Please enter a valid number");
+				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
 
 		} while (option != 0);
@@ -778,7 +777,7 @@ public class Main {
 
 			default:
 				logger.warn("Invalid Database Management option: {}", option);
-				System.out.println("Invalid option!");
+				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
 
 		} while (option != 0);
@@ -841,7 +840,7 @@ public class Main {
 
 				default:
 					logger.warn("Invalid Course menu option: {}", option);
-					System.out.println("Invalid option");
+					System.out.println(ErrorMessage.INVALID_INPUT);
 				}
 
 			} catch (InputMismatchException e) {
@@ -851,7 +850,7 @@ public class Main {
 				scanner.nextLine();
 				option = -1;
 
-				System.out.println("Please enter a valid number");
+				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
 
 		} while (option != 0);

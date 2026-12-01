@@ -10,6 +10,7 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.constants.db.Tables;
 import com.studentmanagmentsystem.dao.StudentDAO;
 import com.studentmanagmentsystem.model.Student;
@@ -27,6 +28,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 		String sql = "INSERT INTO " + Tables.Students.TABLE_NAME + " (" + Tables.Students.NATIONAL_ID + ", "
 				+ Tables.Students.NAME + ", " + Tables.Students.AGE + ", " + Tables.Students.GRADE + ")"
 				+ " VALUES (?, ?, ?, ?)";
+
 		try (Connection connection = DBConnection.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 
@@ -41,7 +43,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 		} catch (SQLException e) {
 			logger.error("Error adding student with National ID: {}", student.getNationalId(), e);
-			throw new RuntimeException("Error adding student", e);
+			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
 		}
 	}
 
@@ -51,6 +53,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 		logger.info("Deleting student with National ID: {}", nationalId);
 
 		String sql = "DELETE FROM " + Tables.Students.TABLE_NAME + " WHERE " + Tables.Students.NATIONAL_ID + " = ?";
+
 		try (Connection connection = DBConnection.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 
@@ -68,7 +71,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 		} catch (SQLException e) {
 			logger.error("Error deleting student: {}", nationalId, e);
-			throw new RuntimeException("Error deleting student", e);
+			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
 		}
 	}
 
@@ -78,7 +81,9 @@ public class StudentDBDAOImpl implements StudentDAO {
 		logger.info("Retrieving all students from database");
 
 		List<Student> students = new ArrayList<>();
+
 		String sql = "SELECT * FROM " + Tables.Students.TABLE_NAME;
+
 		try (Connection connection = DBConnection.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql);
 				ResultSet resultSet = statement.executeQuery()) {
@@ -95,7 +100,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 		} catch (SQLException e) {
 			logger.error("Error retrieving students from database", e);
-			throw new RuntimeException("Error retrieving students", e);
+			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
 		}
 
 		return students;
@@ -107,6 +112,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 		logger.info("Searching for student with National ID: {}", nationalId);
 
 		String sql = "SELECT * FROM " + Tables.Students.TABLE_NAME + " WHERE " + Tables.Students.NATIONAL_ID + " = ?";
+
 		try (Connection connection = DBConnection.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 
@@ -127,7 +133,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 		} catch (SQLException e) {
 			logger.error("Error finding student: {}", nationalId, e);
-			throw new RuntimeException("Error finding student", e);
+			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
 		}
 
 		return null;
@@ -139,8 +145,9 @@ public class StudentDBDAOImpl implements StudentDAO {
 		logger.info("Updating student with National ID: {}", nationalId);
 
 		String sql = "UPDATE " + Tables.Students.TABLE_NAME + " SET " + Tables.Students.NAME + " = ?, "
-				+ Tables.Students.AGE + " = ?, " + Tables.Students.GRADE + " = ? " + " WHERE "
-				+ Tables.Students.NATIONAL_ID + " = ?";
+				+ Tables.Students.AGE + " = ?, " + Tables.Students.GRADE + " = ? WHERE " + Tables.Students.NATIONAL_ID
+				+ " = ?";
+
 		try (Connection connection = DBConnection.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 
@@ -161,7 +168,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 		} catch (SQLException e) {
 			logger.error("Error updating student: {}", nationalId, e);
-			throw new RuntimeException("Error updating student", e);
+			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
 		}
 	}
 }

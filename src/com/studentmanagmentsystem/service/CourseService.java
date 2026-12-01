@@ -1,3 +1,4 @@
+
 package com.studentmanagmentsystem.service;
 
 import java.util.List;
@@ -5,9 +6,10 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.model.Course;
-import com.studentmanagmentsystem.validation.courseValidation;
+import com.studentmanagmentsystem.validation.CourseValidation;
 
 public class CourseService {
 
@@ -22,29 +24,22 @@ public class CourseService {
 	public void addCourse(Course course) {
 
 		logger.debug("Starting course addition");
-
-		courseValidation.validateCourse(course);
+		CourseValidation.validateCourse(course);
 
 		if (courseDAO.findCourseByCode(course.getCourseCode()) != null) {
-
 			logger.warn("Cannot add course. Course already exists: {}", course.getCourseCode());
-
-			throw new IllegalArgumentException("Course already exists");
+			throw new IllegalArgumentException(ErrorMessage.DATA_ALREADY_EXISTS);
 		}
 
 		courseDAO.addCourse(course);
-
 		logger.info("Course added successfully: {}", course.getCourseCode());
 	}
 
 	public List<Course> getAllCourses() {
 
 		logger.debug("Retrieving all courses.");
-
 		List<Course> courses = courseDAO.getAllCourses();
-
 		logger.info("Retrieved {} courses successfully.", courses.size());
-
 		return courses;
 	}
 
@@ -56,50 +51,35 @@ public class CourseService {
 	 */
 	public Course findCourseByCode(String courseCode) {
 
-		courseValidation.validateCourseCode(courseCode);
-
+		CourseValidation.validateCourseCode(courseCode);
 		logger.debug("Searching for course: {}", courseCode);
 
 		Course course = courseDAO.findCourseByCode(courseCode);
 
 		if (course == null) {
-
 			logger.warn("Course not found: {}", courseCode);
-
 		} else {
-
 			logger.info("Course retrieved successfully: {}", courseCode);
 		}
 
 		return course;
 	}
-	
+
 	public void updateCourse(String courseCode, String name) {
 
-	    logger.info("Entering updateCourse method");
-
-	    courseValidation.validateCourseCode(courseCode);
-
-	    logger.debug("Course code validated successfully: {}", courseCode);
-
-	    courseDAO.updateCourse(courseCode, name);
-
-	    logger.info("Exiting updateCourse method");
+		logger.info("Entering updateCourse method");
+		CourseValidation.validateCourseCode(courseCode);
+		logger.debug("Course code validated successfully: {}", courseCode);
+		courseDAO.updateCourse(courseCode, name);
+		logger.info("Exiting updateCourse method");
 	}
-	
+
 	public void deleteCourse(String courseCode) {
 
-	    logger.info("Entering deleteCourse method");
-
-	    courseValidation.validateCourseCode(courseCode);
-
-	    logger.debug("Course code validated successfully: {}", courseCode);
-
-	    courseDAO.deleteCourse(courseCode);
-
-	    logger.info("Exiting deleteCourse method");
+		logger.info("Entering deleteCourse method");
+		CourseValidation.validateCourseCode(courseCode);
+		logger.debug("Course code validated successfully: {}", courseCode);
+		courseDAO.deleteCourse(courseCode);
+		logger.info("Exiting deleteCourse method");
 	}
-
-
-	
 }

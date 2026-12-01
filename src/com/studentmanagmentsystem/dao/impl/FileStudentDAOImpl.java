@@ -11,6 +11,8 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.util.ConfigLoader;
 import com.studentmanagmentsystem.dao.StudentDAO;
 import com.studentmanagmentsystem.model.Student;
@@ -19,8 +21,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class FileStudentDAOImpl implements StudentDAO {
-	private static final Logger logger = LogManager.getLogger(FileStudentDAOImpl.class);
 
+	private static final Logger logger = LogManager.getLogger(FileStudentDAOImpl.class);
 	private Path filePath;
 
 	public FileStudentDAOImpl() {
@@ -43,8 +45,9 @@ public class FileStudentDAOImpl implements StudentDAO {
 
 		} catch (IOException e) {
 			logger.error("Failed to save student", e);
-			throw new UncheckedIOException("Failed to save student", e);
+			throw new UncheckedIOException(ErrorMessage.FILE_OPERATION_ERROR, e);
 		}
+
 		logger.info("Student added successfully");
 	}
 
@@ -78,7 +81,7 @@ public class FileStudentDAOImpl implements StudentDAO {
 
 		} catch (IOException e) {
 			logger.error("Failed to delete student. National ID: {}", nationalId, e);
-			throw new UncheckedIOException("Failed to delete student", e);
+			throw new UncheckedIOException(ErrorMessage.FILE_OPERATION_ERROR, e);
 		}
 	}
 
@@ -86,6 +89,7 @@ public class FileStudentDAOImpl implements StudentDAO {
 	public List<Student> getAllStudents() {
 
 		logger.info("Reading students from file");
+
 		List<Student> students = new ArrayList<>();
 
 		try (BufferedReader reader = Files.newBufferedReader(filePath)) {
@@ -100,6 +104,7 @@ public class FileStudentDAOImpl implements StudentDAO {
 
 				students.add(student);
 			}
+
 			logger.info("Successfully retrieved {} students", students.size());
 
 		} catch (IOException e) {
@@ -120,7 +125,6 @@ public class FileStudentDAOImpl implements StudentDAO {
 		for (int i = 0; i < students.size(); i++) {
 
 			if (students.get(i).getNationalId().equals(nationalId)) {
-
 				students.set(i, updatedStudent);
 				found = true;
 				break;
@@ -145,19 +149,19 @@ public class FileStudentDAOImpl implements StudentDAO {
 			}
 
 		} catch (IOException e) {
-
 			logger.error("Failed to update student file", e);
-			throw new UncheckedIOException("Failed to update student", e);
+			throw new UncheckedIOException(ErrorMessage.FILE_OPERATION_ERROR, e);
 		}
 
 		logger.info("Student updated successfully. National ID: {}", nationalId);
-
 		return true;
 	}
 
 	@Override
 	public Student findStudentByNationalId(String nationalId) {
+
 		logger.info("Starting student search by ID");
+
 		if (Files.notExists(filePath)) {
 			logger.debug("Students file does not exist");
 			return null;
@@ -173,14 +177,16 @@ public class FileStudentDAOImpl implements StudentDAO {
 
 				if (data[0].equals(nationalId)) {
 					logger.info("Student found successfully");
+
 					return new Student(data[0], data[1], Integer.parseInt(data[2]), Double.parseDouble(data[3]));
 				}
 			}
 
 		} catch (IOException e) {
 			logger.error("Failed to read students file", e);
-			throw new UncheckedIOException("Failed to read students", e);
+			throw new UncheckedIOException(ErrorMessage.FILE_OPERATION_ERROR, e);
 		}
+
 		logger.info("Student not found");
 		return null;
 	}
