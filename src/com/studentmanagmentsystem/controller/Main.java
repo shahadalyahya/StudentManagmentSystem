@@ -14,6 +14,8 @@ import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.service.CourseService;
 import com.studentmanagmentsystem.service.StudentService;
+import com.studentmanagmentsystem.util.CourseInputHandler;
+import com.studentmanagmentsystem.util.StudentInputHandler;
 import com.studentmanagmentsystem.validation.StudentValidation;
 import com.studentmanagmentsystem.dao.StudentDAO;
 import com.studentmanagmentsystem.dao.CourseDAO;
@@ -45,17 +47,11 @@ public class Main {
 
 		while (true) {
 
-			String nationalId = getValidNationalId();
-			System.out.println("Enter student name:");
-			String name = scanner.nextLine();
+			String nationalId = getValidNationalId();			
+			String name = StudentInputHandler.readName();
+			int age = StudentInputHandler.readAge();
+			double grade = StudentInputHandler.readGrade();
 
-			System.out.println("Enter student age:");
-			int age = scanner.nextInt();
-			scanner.nextLine();
-
-			System.out.println("Enter student grade:");
-			double grade = scanner.nextDouble();
-			scanner.nextLine();
 
 			Student student = new Student(nationalId, name, age, grade);
 
@@ -80,6 +76,7 @@ public class Main {
 
 		List<Student> students = studentService.getAllStudents();
 		if (students.isEmpty()) {
+
 
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
@@ -108,6 +105,7 @@ public class Main {
 
 		} else {
 
+
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
 		}
@@ -128,19 +126,10 @@ public class Main {
 		}
 
 		while (true) {
-
-			System.out.print("Enter new name: ");
-			String name = scanner.nextLine();
-
-			System.out.println("Enter student age:");
-			int age = scanner.nextInt();
-
-			scanner.nextLine();
-
-			System.out.println("Enter student grade:");
-			double grade = scanner.nextDouble();
-
-			scanner.nextLine();
+			
+			String name = StudentInputHandler.readName();
+			int age = StudentInputHandler.readAge();
+			double grade = StudentInputHandler.readGrade();
 
 			if (studentService.updateStudent(nationalId, name, age, grade)) {
 
@@ -149,6 +138,7 @@ public class Main {
 				break;
 
 			} else {
+
 
 				System.out.println(ErrorMessage.INVALID_INPUT);
 
@@ -164,6 +154,7 @@ public class Main {
 		Student student = studentService.findStudentByNationalId(nationalId);
 
 		if (student == null) {
+
 
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
@@ -197,19 +188,16 @@ public class Main {
 
 	private static String getValidNationalId() {
 
-		System.out.print("Enter National ID: ");
-		String nationalId = scanner.nextLine();
+		String nationalId = StudentInputHandler.readNationalId();
 
 		while (true) {
 			try {
 				return StudentValidation.getValidNationalId(nationalId);
 
 			} catch (IllegalArgumentException e) {
-
 				System.out.println(ErrorMessage.INVALID_INPUT);
 
-				System.out.print("Enter National ID again: ");
-				nationalId = scanner.nextLine();
+				nationalId = StudentInputHandler.readNationalId();
 			}
 		}
 	}
@@ -240,11 +228,8 @@ public class Main {
 		System.out.println("\n===== Add New Course =====");
 
 		try {
-			System.out.print("Enter Course Code: ");
-			String courseCode = scanner.nextLine();
-
-			System.out.print("Enter Course Name: ");
-			String courseName = scanner.nextLine();
+			String courseCode = CourseInputHandler.readCourseCode();
+			String courseName = CourseInputHandler.readCourseName();
 
 			Course course = new Course(courseCode, courseName);
 
@@ -267,8 +252,7 @@ public class Main {
 		System.out.println("\n===== Search for a Course =====");
 
 		try {
-			System.out.print("Enter Course Code: ");
-			String courseCode = scanner.nextLine();
+			String courseCode = CourseInputHandler.readCourseCode();
 
 			Course course = courseService.findCourseByCode(courseCode);
 
@@ -281,6 +265,7 @@ public class Main {
 			} else {
 
 				logger.warn("Course not found. Course Code: {}", courseCode);
+
 
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
@@ -303,6 +288,7 @@ public class Main {
 
 			logger.info("No courses found.");
 
+
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
 			return;
@@ -322,11 +308,8 @@ public class Main {
 		logger.info("Entering updateCourse method");
 
 		try {
-			System.out.println("Enter course code: ");
-			String courseCode = scanner.nextLine();
-
-			System.out.println("Enter the new name of course: ");
-			String courseName = scanner.nextLine();
+			String courseCode = CourseInputHandler.readCourseCode();
+			String courseName = CourseInputHandler.readCourseName();
 
 			courseService.updateCourse(courseCode, courseName);
 
@@ -351,8 +334,7 @@ public class Main {
 		logger.info("Entering deleteCourse method");
 
 		try {
-			System.out.println("Enter course code: ");
-			String courseCode = scanner.nextLine();
+			String courseCode = CourseInputHandler.readCourseCode();
 
 			courseService.deleteCourse(courseCode);
 
@@ -380,11 +362,8 @@ public class Main {
 
 	private static void addCourseToStudent() {
 
-		System.out.print("Enter Student National ID: ");
-		String nationalId = scanner.nextLine();
-
-		System.out.print("Enter Course Code: ");
-		String courseCode = scanner.nextLine();
+		String nationalId = StudentInputHandler.readNationalId();
+		String courseCode = CourseInputHandler.readCourseCode();
 
 		try {
 			boolean added = studentService.addCourseToStudent(nationalId, courseCode);
@@ -393,6 +372,7 @@ public class Main {
 				logger.info("Course {} added to student {}", courseCode, nationalId);
 				System.out.println("Student registered successfully!");
 			} else {
+
 				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
 
@@ -402,12 +382,9 @@ public class Main {
 	}
 
 	private static void removeCourseFromStudent() {
-
-		System.out.print("Enter Student National ID: ");
-		String nationalId = scanner.nextLine();
-
-		System.out.print("Enter Course Code: ");
-		String courseCode = scanner.nextLine();
+		
+		String nationalId = StudentInputHandler.readNationalId();
+		String courseCode = CourseInputHandler.readCourseCode();
 
 		try {
 			boolean removed = studentService.removeCourseFromStudent(nationalId, courseCode);
@@ -416,6 +393,7 @@ public class Main {
 				logger.info("Course {} removed from student {}", courseCode, nationalId);
 				System.out.println("Course removed successfully!");
 			} else {
+
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
 
@@ -425,14 +403,14 @@ public class Main {
 	}
 
 	private static void showStudentCourses() {
-
-		System.out.print("Enter Student National ID: ");
-		String nationalId = scanner.nextLine();
+		
+		String nationalId = StudentInputHandler.readNationalId();
 
 		try {
 			Student student = studentService.findStudentByNationalId(nationalId);
 
 			if (student == null) {
+
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 				return;
 			}
@@ -442,6 +420,7 @@ public class Main {
 			System.out.println("\nCourses registered by " + student.getName());
 
 			if (courses.isEmpty()) {
+
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 				return;
 			}
@@ -456,13 +435,13 @@ public class Main {
 	}
 
 	private static void showStudentsByCourse() {
-
-		System.out.print("Enter Course Code: ");
-		String courseCode = scanner.nextLine();
+		
+		String courseCode = CourseInputHandler.readCourseCode();
 
 		List<Student> students = studentService.getStudentsByCourse(courseCode);
 
 		if (students.isEmpty()) {
+
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			return;
 		}
@@ -478,19 +457,14 @@ public class Main {
 	private static void addStudentToDB() {
 
 		try {
-			System.out.print("Enter National ID: ");
-			String id = scanner.nextLine();
 
-			System.out.print("Enter Name: ");
-			String name = scanner.nextLine();
+			
+			String id = StudentInputHandler.readNationalId();
+			String name = StudentInputHandler.readName();
+			int age = StudentInputHandler.readAge();
+			double grade = StudentInputHandler.readGrade();
 
-			System.out.print("Enter Age: ");
-			int age = scanner.nextInt();
-
-			System.out.print("Enter Grade: ");
-			double grade = scanner.nextDouble();
-			scanner.nextLine();
-
+	
 			Student student = new Student(id, name, age, grade);
 
 			studentDBDAO.addStudent(student);
@@ -500,6 +474,7 @@ public class Main {
 
 		} catch (Exception e) {
 			logger.error("Failed to add student to database", e);
+
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		}
 	}
@@ -509,6 +484,7 @@ public class Main {
 		List<Student> students = studentDBDAO.getAllStudents();
 
 		if (students.isEmpty()) {
+
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			return;
 		}
@@ -523,8 +499,8 @@ public class Main {
 
 	private static void findStudentInDB() {
 
-		System.out.print("Enter National ID: ");
-		String id = scanner.nextLine();
+
+		String id = StudentInputHandler.readNationalId();
 
 		Student student = studentDBDAO.findStudentByNationalId(id);
 
@@ -532,6 +508,7 @@ public class Main {
 			System.out.println(showStudentInfo(student));
 			logger.info("Student found in database: {}", id);
 		} else {
+
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			logger.warn("Student not found in database: {}", id);
 		}
@@ -539,17 +516,11 @@ public class Main {
 
 	private static void updateStudentInDB() {
 
-		System.out.print("Enter National ID: ");
-		String id = scanner.nextLine();
 
-		System.out.print("Enter new name: ");
-		String name = scanner.nextLine();
-
-		System.out.print("Enter new age: ");
-		int age = scanner.nextInt();
-
-		System.out.print("Enter new grade: ");
-		double grade = scanner.nextDouble();
+		String id = StudentInputHandler.readNationalId();
+		String name = StudentInputHandler.readName();
+		int age =StudentInputHandler.readAge();
+		double grade = StudentInputHandler.readGrade();
 		scanner.nextLine();
 
 		Student student = new Student(id, name, age, grade);
@@ -561,14 +532,15 @@ public class Main {
 			System.out.println("Student updated successfully!");
 		} else {
 			logger.warn("Student not found for database update: {}", id);
+
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 		}
 	}
 
 	private static void deleteStudentFromDB() {
 
-		System.out.print("Enter National ID: ");
-		String id = scanner.nextLine();
+
+		String id = StudentInputHandler.readNationalId();
 
 		boolean deleted = studentDBDAO.deleteStudent(id);
 
@@ -577,6 +549,7 @@ public class Main {
 			System.out.println("Student deleted successfully!");
 		} else {
 			logger.warn("Student not found for database deletion: {}", id);
+
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 		}
 	}
@@ -627,12 +600,14 @@ public class Main {
 
 				default:
 					logger.warn("Invalid main menu option: {}", option);
+
 					System.out.println(ErrorMessage.INVALID_INPUT);
 				}
 
 			} catch (InputMismatchException e) {
 
 				logger.warn("Invalid input in Main Menu. A number was expected");
+
 
 				System.out.println(ErrorMessage.INVALID_INPUT);
 				scanner.nextLine();
@@ -709,6 +684,7 @@ public class Main {
 
 				default:
 					logger.warn("Invalid Student menu option: {}", option);
+
 					System.out.println(ErrorMessage.INVALID_INPUT);
 				}
 
@@ -718,6 +694,7 @@ public class Main {
 
 				scanner.nextLine();
 				option = -1;
+
 
 				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
@@ -777,6 +754,7 @@ public class Main {
 
 			default:
 				logger.warn("Invalid Database Management option: {}", option);
+
 				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
 
@@ -840,6 +818,7 @@ public class Main {
 
 				default:
 					logger.warn("Invalid Course menu option: {}", option);
+
 					System.out.println(ErrorMessage.INVALID_INPUT);
 				}
 
@@ -849,6 +828,7 @@ public class Main {
 
 				scanner.nextLine();
 				option = -1;
+
 
 				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
