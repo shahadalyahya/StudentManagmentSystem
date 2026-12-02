@@ -1,0 +1,64 @@
+package com.studentmanagmentsystem.dao.impl;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.List;
+
+import com.studentmanagmentsystem.constants.ErrorMessage;
+import com.studentmanagmentsystem.constants.db.Tables;
+import com.studentmanagmentsystem.dao.CourseDAO;
+import com.studentmanagmentsystem.model.Course;
+import com.studentmanagmentsystem.util.DBConnection;
+
+public class CourseDBDAOImpl implements CourseDAO {
+
+	
+	
+	@Override
+	public void addCourse(Course course) {
+		String sql = "INSERT INTO " + Tables.Courses.TABLE_NAME + " (" + Tables.Courses.COURSE_CODE + " , "
+				+ Tables.Courses.COURSE_NAME + " ) " + " VALUES (?, ?, ?, ?)";
+		try (Connection connection = DBConnection.getConnection();
+				PreparedStatement statement = connection.prepareStatement(sql)) {
+			statement.setString(1, course.getCourseCode());
+			statement.setString(2, course.getCourseName());
+		} catch (SQLException e) {
+			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+		}finally{
+			if (connection != null) {
+		        try {
+		        	connection.close();
+		        } catch (SQLException e) {
+		        	throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+		        }
+		    }
+		}
+
+	}
+
+	@Override
+	public Course findCourseByCode(String courseCode) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public List<Course> getAllCourses() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public Course updateCourse(String courseCode, String name) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public void deleteCourse(String courseCode) {
+		// TODO Auto-generated method stub
+
+	}
+
+}
