@@ -3,6 +3,7 @@ package com.studentmanagmentsystem.controller;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
+import java.sql.SQLException;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -33,9 +34,9 @@ public class Main {
 	private static final Logger logger = LogManager.getLogger(Main.class);
 	private static StudentDAO studentDAO = new StudentDAOImpl();
 	private static CourseDAO courseDAO = new CourseDAOImpl();
-	private static StudentService studentService = new StudentService(studentDAO, courseDAO);
 	private static CourseService courseService = new CourseService(courseDAO);
 	private static StudentDAO studentDBDAO = new StudentDBDAOImpl();
+	private static StudentService studentService = new StudentService(studentDBDAO, courseDAO);
 
 	public static void main(String[] args) {
 
@@ -454,9 +455,7 @@ public class Main {
 		}
 	}
 
-	private static void addStudentToDB() {
-
-		try {
+	private static void addStudentToDB() throws SQLException{
 
 			
 			String id = StudentInputHandler.readNationalId();
@@ -472,14 +471,10 @@ public class Main {
 			logger.info("Student added to database: {}", id);
 			System.out.println("Student added successfully!");
 
-		} catch (Exception e) {
-			logger.error("Failed to add student to database", e);
-
-			System.out.println(ErrorMessage.DATABASE_ERROR);
-		}
+		
 	}
 
-	private static void showStudentsFromDB() {
+	private static void showStudentsFromDB()throws SQLException {
 
 		List<Student> students = studentDBDAO.getAllStudents();
 
@@ -497,7 +492,7 @@ public class Main {
 		logger.info("Displayed {} students from database", students.size());
 	}
 
-	private static void findStudentInDB() {
+	private static void findStudentInDB() throws SQLException{
 
 
 		String id = StudentInputHandler.readNationalId();
@@ -514,7 +509,7 @@ public class Main {
 		}
 	}
 
-	private static void updateStudentInDB() {
+	private static void updateStudentInDB()throws SQLException {
 
 
 		String id = StudentInputHandler.readNationalId();
@@ -537,7 +532,7 @@ public class Main {
 		}
 	}
 
-	private static void deleteStudentFromDB() {
+	private static void deleteStudentFromDB() throws SQLException{
 
 
 		String id = StudentInputHandler.readNationalId();
@@ -604,7 +599,7 @@ public class Main {
 					System.out.println(ErrorMessage.INVALID_INPUT);
 				}
 
-			} catch (InputMismatchException e) {
+			}catch (InputMismatchException e) {
 
 				logger.warn("Invalid input in Main Menu. A number was expected");
 
@@ -704,61 +699,67 @@ public class Main {
 
 	private static void databaseManagement() {
 
-		int option;
+	    int option;
 
-		logger.info("Database Management started");
+	    logger.info("Database Management started");
 
-		do {
-			System.out.println("\n===== Database Management =====");
-			System.out.println("1. Add Student");
-			System.out.println("2. View All Students");
-			System.out.println("3. Find Student");
-			System.out.println("4. Update Student");
-			System.out.println("5. Delete Student");
-			System.out.println("0. Back");
-			System.out.print("Enter your choice: ");
+	    do {
 
-			option = scanner.nextInt();
-			scanner.nextLine();
+	        System.out.println("\n===== Database Management =====");
+	        System.out.println("1. Add Student");
+	        System.out.println("2. View All Students");
+	        System.out.println("3. Find Student");
+	        System.out.println("4. Update Student");
+	        System.out.println("5. Delete Student");
+	        System.out.println("0. Back");
+	        System.out.print("Enter your choice: ");
 
-			switch (option) {
+	        option = scanner.nextInt();
+	        scanner.nextLine();
 
-			case 1:
-				logger.info("Database: Add Student");
-				addStudentToDB();
-				break;
+	        try {
+	            switch (option) {
 
-			case 2:
-				logger.info("Database: View All Students");
-				showStudentsFromDB();
-				break;
+	            case 1:
+	                logger.info("Database: Add Student");
+	                addStudentToDB();
+	                break;
 
-			case 3:
-				logger.info("Database: Find Student");
-				findStudentInDB();
-				break;
+	            case 2:
+	                logger.info("Database: View All Students");
+	                showStudentsFromDB();
+	                break;
 
-			case 4:
-				logger.info("Database: Update Student");
-				updateStudentInDB();
-				break;
+	            case 3:
+	                logger.info("Database: Find Student");
+	                findStudentInDB();
+	                break;
 
-			case 5:
-				logger.info("Database: Delete Student");
-				deleteStudentFromDB();
-				break;
+	            case 4:
+	                logger.info("Database: Update Student");
+	                updateStudentInDB();
+	                break;
 
-			case 0:
-				logger.info("Exiting Database Management");
-				break;
+	            case 5:
+	                logger.info("Database: Delete Student");
+	                deleteStudentFromDB();
+	                break;
 
-			default:
-				logger.warn("Invalid Database Management option: {}", option);
+	            case 0:
+	                logger.info("Exiting Database Management");
+	                break;
 
-				System.out.println(ErrorMessage.INVALID_INPUT);
-			}
+	            default:
+	                logger.warn("Invalid Database Management option: {}", option);
+	                System.out.println(ErrorMessage.INVALID_INPUT);
+	            }
 
-		} while (option != 0);
+	        } catch (SQLException e) {
+	            logger.error("Database operation failed", e);
+	            System.out.println(ErrorMessage.DATABASE_ERROR);
+	        }
+
+	    } while (option != 0);
 	}
 
 	private static void showCourseMenu() {

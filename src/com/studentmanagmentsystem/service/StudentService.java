@@ -1,5 +1,6 @@
 package com.studentmanagmentsystem.service;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +30,7 @@ public class StudentService {
 	 *
 	 * @param student the student to be added
 	 */
-	public void addStudent(Student student) {
+	public void addStudent(Student student) throws SQLException{
 
 		StudentValidation.getValidNationalId(student.getNationalId());
 
@@ -44,16 +45,16 @@ public class StudentService {
 		studentDAO.addStudent(student);
 	}
 
-	public List<Student> getAllStudents() {
+	public List<Student> getAllStudents() throws SQLException{
 		return studentDAO.getAllStudents();
 	}
 
-	public Student findStudentByNationalId(String nationalId) {
+	public Student findStudentByNationalId(String nationalId) throws SQLException{
 		StudentValidation.getValidNationalId(nationalId);
 		return studentDAO.findStudentByNationalId(nationalId);
 	}
 
-	public boolean updateStudent(String nationalId, String name, int age, double grade) {
+	public boolean updateStudent(String nationalId, String name, int age, double grade) throws SQLException{
 
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
@@ -72,14 +73,14 @@ public class StudentService {
 		return studentDAO.updateStudent(nationalId, student);
 	}
 
-	public boolean deleteStudent(String nationalId) {
+	public boolean deleteStudent(String nationalId)throws SQLException {
 		return studentDAO.deleteStudent(nationalId);
 	}
 
 	/**
 	 * Adds a course to a student
 	 */
-	public boolean addCourseToStudent(String nationalId, String courseCode) {
+	public boolean addCourseToStudent(String nationalId, String courseCode) throws SQLException{
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -106,7 +107,7 @@ public class StudentService {
 	/**
 	 * Removes a course from a student.
 	 */
-	public boolean removeCourseFromStudent(String nationalId, String courseCode) {
+	public boolean removeCourseFromStudent(String nationalId, String courseCode) throws SQLException{
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -128,7 +129,7 @@ public class StudentService {
 	/**
 	 * Retrieves all courses registered by a student.
 	 */
-	public List<Course> getStudentCourses(String nationalId) {
+	public List<Course> getStudentCourses(String nationalId) throws SQLException{
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -144,7 +145,7 @@ public class StudentService {
 	/**
 	 * Retrieves all students registered in a specific course.
 	 */
-	public List<Student> getStudentsByCourse(String courseCode) {
+	public List<Student> getStudentsByCourse(String courseCode)throws SQLException {
 
 		List<Student> studentsByCourse = new ArrayList<>();
 		Course course = courseDAO.findCourseByCode(courseCode);
