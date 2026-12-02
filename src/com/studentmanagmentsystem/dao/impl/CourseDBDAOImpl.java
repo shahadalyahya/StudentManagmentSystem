@@ -11,7 +11,6 @@ import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.constants.db.Tables;
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.model.Course;
-import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.util.DBConnection;
 
 public class CourseDBDAOImpl implements CourseDAO {
@@ -89,8 +88,28 @@ public class CourseDBDAOImpl implements CourseDAO {
 
 	@Override
 	public Course updateCourse(String courseCode, String name) {
-		// TODO Auto-generated method stub
-		return null;
+
+	    String sql = "UPDATE " + Tables.Courses.TABLE_NAME
+	            + " SET " + Tables.Courses.COURSE_NAME + " = ?"
+	            + " WHERE " + Tables.Courses.COURSE_CODE + " = ?";
+
+	    try (Connection connection = DBConnection.getConnection();
+	         PreparedStatement statement = connection.prepareStatement(sql)) {
+
+	        statement.setString(1, name);
+	        statement.setString(2, courseCode);
+
+	        boolean updated = statement.executeUpdate() > 0;
+
+	        if (!updated) {
+	            throw new RuntimeException(ErrorMessage.DATA_NOT_FOUND);
+	        }
+
+	        return new Course(courseCode, name);
+
+	    } catch (SQLException e) {
+	        throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+	    }
 	}
 
 	@Override
