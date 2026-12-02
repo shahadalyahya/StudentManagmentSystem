@@ -18,23 +18,18 @@ public class CourseDBDAOImpl implements CourseDAO {
 	@Override
 	public void addCourse(Course course) {
 		String sql = "INSERT INTO " + Tables.Courses.TABLE_NAME + " (" + Tables.Courses.COURSE_CODE + " , "
-				+ Tables.Courses.COURSE_NAME + " ) " + " VALUES (?, ?, ?, ?)";
+				+ Tables.Courses.COURSE_NAME + " ) " + " VALUES (?, ?)";
+		
 		try (Connection connection = DBConnection.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
+			
 			statement.setString(1, course.getCourseCode());
 			statement.setString(2, course.getCourseName());
+			statement.executeUpdate();
+			
 		} catch (SQLException e) {
 			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
-		}finally{
-			if (connection != null) {
-		        try {
-		        	connection.close();
-		        } catch (SQLException e) {
-		        	throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
-		        }
-		    }
 		}
-
 	}
 
 	@Override
@@ -57,8 +52,25 @@ public class CourseDBDAOImpl implements CourseDAO {
 
 	@Override
 	public void deleteCourse(String courseCode) {
-		// TODO Auto-generated method stub
-
+		
+		String sql = "DELETE FROM "+Tables.Courses.TABLE_NAME+ " WHERE " + Tables.Courses.COURSE_CODE +
+				" = ?";
+		
+		try(Connection connection = DBConnection.getConnection();
+				PreparedStatement statement = connection.prepareStatement(sql))
+		{
+			
+			statement.setString(1, courseCode);
+			boolean deleted = statement.executeUpdate() > 0;
+			
+			if(!deleted) {
+				throw new RuntimeException(ErrorMessage.DATA_NOT_FOUND);
+			}
+			
+			
+		}catch(SQLException e) {
+			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+		}
 	}
 
 }
