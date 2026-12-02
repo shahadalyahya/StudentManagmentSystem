@@ -82,8 +82,12 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			while (resultSet.next()) {
 
-				Student student = new Student(resultSet.getString("nationalId"), resultSet.getString("studentName"),
-						resultSet.getInt("age"), resultSet.getDouble("grade"));
+			Student student = new Student(
+					    resultSet.getString(Tables.Students.NATIONAL_ID),
+					    resultSet.getString(Tables.Students.NAME),
+					    resultSet.getInt(Tables.Students.AGE),
+					    resultSet.getDouble(Tables.Students.GRADE)
+					);
 
 				students.add(student);
 			}
