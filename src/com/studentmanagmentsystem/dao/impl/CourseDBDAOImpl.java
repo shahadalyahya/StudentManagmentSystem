@@ -37,8 +37,28 @@ public class CourseDBDAOImpl implements CourseDAO {
 
 	@Override
 	public Course findCourseByCode(String courseCode) {
-		// TODO Auto-generated method stub
+		
+		String sql = "SELECT * FROM " + Tables.Courses.TABLE_NAME + " WHERE " + Tables.Courses.COURSE_CODE + " = ?";
+
+		try (Connection connection = DBConnection.getConnection();
+				PreparedStatement statement = connection.prepareStatement(sql)) {
+
+			statement.setString(1, courseCode);
+
+			try (ResultSet resultSet = statement.executeQuery()) {
+
+				if (resultSet.next()) {
+					return new Course(resultSet.getString(Tables.Courses.COURSE_CODE), 
+							resultSet.getString(Tables.Courses.COURSE_NAME));
+				}
+			}
+
+		} catch (SQLException e) {
+			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+		}
+
 		return null;
+		
 	}
 
 	@Override
