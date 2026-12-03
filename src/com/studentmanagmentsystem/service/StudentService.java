@@ -1,5 +1,6 @@
 package com.studentmanagmentsystem.service;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +30,7 @@ public class StudentService {
 	 *
 	 * @param student the student to be added
 	 */
-	public void addStudent(Student student) {
+	public void addStudent(Student student) throws Exception{
 
 		StudentValidation.getValidNationalId(student.getNationalId());
 
@@ -53,7 +54,7 @@ public class StudentService {
 		return studentDAO.findStudentByNationalId(nationalId);
 	}
 
-	public boolean updateStudent(String nationalId, String name, int age, double grade) {
+	public boolean updateStudent(String nationalId, String name, int age, double grade) throws Exception{
 
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
@@ -79,7 +80,7 @@ public class StudentService {
 	/**
 	 * Adds a course to a student
 	 */
-	public boolean addCourseToStudent(String nationalId, String courseCode) {
+	public boolean addCourseToStudent(String nationalId, String courseCode) throws Exception{
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -106,7 +107,7 @@ public class StudentService {
 	/**
 	 * Removes a course from a student.
 	 */
-	public boolean removeCourseFromStudent(String nationalId, String courseCode) {
+	public boolean removeCourseFromStudent(String nationalId, String courseCode) throws Exception{
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -144,7 +145,7 @@ public class StudentService {
 	/**
 	 * Retrieves all students registered in a specific course.
 	 */
-	public List<Student> getStudentsByCourse(String courseCode) {
+	public List<Student> getStudentsByCourse(String courseCode) throws Exception{
 
 		List<Student> studentsByCourse = new ArrayList<>();
 		Course course = courseDAO.findCourseByCode(courseCode);

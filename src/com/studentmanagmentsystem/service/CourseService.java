@@ -1,6 +1,7 @@
 
 package com.studentmanagmentsystem.service;
 
+import java.sql.SQLException;
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -21,7 +22,7 @@ public class CourseService {
 		logger.info("CourseService initialized successfully");
 	}
 
-	public void addCourse(Course course) {
+	public void addCourse(Course course) throws Exception{
 
 		logger.debug("Starting course addition");
 		CourseValidation.validateCourse(course);
@@ -35,7 +36,7 @@ public class CourseService {
 		logger.info("Course added successfully: {}", course.getCourseCode());
 	}
 
-	public List<Course> getAllCourses() {
+	public List<Course> getAllCourses() throws Exception{
 
 		logger.debug("Retrieving all courses.");
 		List<Course> courses = courseDAO.getAllCourses();
@@ -49,7 +50,7 @@ public class CourseService {
 	 * @param courseCode the unique code of the course
 	 * @return the matching course, or null if not found
 	 */
-	public Course findCourseByCode(String courseCode) {
+	public Course findCourseByCode(String courseCode) throws Exception{
 
 		CourseValidation.validateCourseCode(courseCode);
 		logger.debug("Searching for course: {}", courseCode);
@@ -65,7 +66,7 @@ public class CourseService {
 		return course;
 	}
 
-	public void updateCourse(String courseCode, String name) {
+	public void updateCourse(String courseCode, String name) throws Exception{
 
 		logger.info("Entering updateCourse method");
 		CourseValidation.validateCourseCode(courseCode);
@@ -74,7 +75,7 @@ public class CourseService {
 		logger.info("Exiting updateCourse method");
 	}
 
-	public void deleteCourse(String courseCode) {
+	public void deleteCourse(String courseCode) throws Exception{
 
 		logger.info("Entering deleteCourse method");
 		CourseValidation.validateCourseCode(courseCode);
