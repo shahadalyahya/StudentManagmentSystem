@@ -20,7 +20,7 @@ public class CourseDBDAOImpl implements CourseDAO {
 	private static final Logger logger = LogManager.getLogger(CourseDBDAOImpl.class);
 	
 	@Override
-	public void addCourse(Course course) {
+	public void addCourse(Course course) throws SQLException{
 		logger.debug("Attempting to add course: {}", course.getCourseCode());
 		
 		String sql = "INSERT INTO " + Tables.Courses.TABLE_NAME + " (" + Tables.Courses.COURSE_CODE + " , "
@@ -37,12 +37,12 @@ public class CourseDBDAOImpl implements CourseDAO {
 			
 		} catch (SQLException e) {
 			logger.error("Failed to add course: {}", course.getCourseCode(), e);
-			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+			throw e;
 		}
 	}
 
 	@Override
-	public Course findCourseByCode(String courseCode) {
+	public Course findCourseByCode(String courseCode) throws SQLException {
 		logger.debug("Searching for course: {}", courseCode);
 		
 		String sql = "SELECT * FROM " + Tables.Courses.TABLE_NAME + " WHERE " + Tables.Courses.COURSE_CODE + " = ?";
@@ -64,7 +64,7 @@ public class CourseDBDAOImpl implements CourseDAO {
 
 		} catch (SQLException e) {
 			logger.error("Failed to find course: {}", courseCode, e);
-			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+			throw e;
 		}
 		
 	    logger.debug("Course not found: {}", courseCode);
@@ -73,7 +73,7 @@ public class CourseDBDAOImpl implements CourseDAO {
 	}
 
 	@Override
-	public List<Course> getAllCourses() {
+	public List<Course> getAllCourses() throws SQLException{
 		logger.debug("Retrieving all courses from database");
 		List<Course> courses = new ArrayList<>();
 
@@ -94,7 +94,7 @@ public class CourseDBDAOImpl implements CourseDAO {
 
 		} catch (SQLException e) {
 	        logger.error("Failed to retrieve courses from database", e);
-			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+			throw e;
 		}
 		
 	    logger.info("Successfully retrieved {} courses", courses.size());
@@ -102,7 +102,7 @@ public class CourseDBDAOImpl implements CourseDAO {
 	}
 
 	@Override
-	public Course updateCourse(String courseCode, String name) {
+	public Course updateCourse(String courseCode, String name) throws SQLException{
 	    logger.debug("Attempting to update course: {}", courseCode);
 
 	    String sql = "UPDATE " + Tables.Courses.TABLE_NAME
@@ -129,12 +129,12 @@ public class CourseDBDAOImpl implements CourseDAO {
 
 	    } catch (SQLException e) {
 	        logger.error("Failed to update course: {}", courseCode, e);
-	        throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+	        throw e ; 
 	    }
 	}
 
 	@Override
-	public void deleteCourse(String courseCode) {
+	public void deleteCourse(String courseCode) throws SQLException{
 	    logger.debug("Attempting to delete course: {}", courseCode);
 
 		String sql = "DELETE FROM "+Tables.Courses.TABLE_NAME+ " WHERE " + Tables.Courses.COURSE_CODE +

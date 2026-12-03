@@ -1,5 +1,6 @@
 package com.studentmanagmentsystem.controller;
 
+import java.sql.SQLException;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
@@ -8,6 +9,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.dao.impl.CourseDAOImpl;
+import com.studentmanagmentsystem.dao.impl.CourseDBDAOImpl;
 import com.studentmanagmentsystem.dao.impl.FileStudentDAOImpl;
 import com.studentmanagmentsystem.dao.impl.StudentDAOImpl;
 import com.studentmanagmentsystem.model.Course;
@@ -32,10 +34,10 @@ public class Main {
 	static Scanner scanner = new Scanner(System.in);
 	private static final Logger logger = LogManager.getLogger(Main.class);
 	private static StudentDAO studentDAO = new StudentDAOImpl();
-	private static CourseDAO courseDAO = new CourseDAOImpl();
-	private static StudentService studentService = new StudentService(studentDAO, courseDAO);
-	private static CourseService courseService = new CourseService(courseDAO);
+	private static CourseDAO courseDAO = new CourseDBDAOImpl();
 	private static StudentDAO studentDBDAO = new StudentDBDAOImpl();
+	private static StudentService studentService = new StudentService(studentDBDAO, courseDAO);
+	private static CourseService courseService = new CourseService(courseDAO);
 
 	public static void main(String[] args) {
 
@@ -47,36 +49,42 @@ public class Main {
 
 		while (true) {
 
-			String nationalId = getValidNationalId();			
-			String name = StudentInputHandler.readName();
-			int age = StudentInputHandler.readAge();
-			double grade = StudentInputHandler.readGrade();
-
-
-			Student student = new Student(nationalId, name, age, grade);
-
 			try {
+				String nationalId = getValidNationalId();
+				String name = StudentInputHandler.readName();
+				int age = StudentInputHandler.readAge();
+				double grade = StudentInputHandler.readGrade();
+
+				Student student = new Student(nationalId, name, age, grade);
 
 				studentService.addStudent(student);
-				System.out.println("Student added successfully!");
 
+				System.out.println("Student added successfully!");
 				break;
 
 			} catch (IllegalArgumentException e) {
 
 				System.out.println(e.getMessage());
 
+			} catch (SQLException e) {
+
+				logger.error("Database error while adding student", e);
+				System.out.println("Database error!");
+				break;
+
+			} catch (Exception e) {
+
+				logger.error("Unexpected error while adding student", e);
+				System.out.println("Unexpected error!");
+				break;
 			}
-
 		}
-
 	}
 
 	private static void showStudent() {
 
 		List<Student> students = studentService.getAllStudents();
 		if (students.isEmpty()) {
-
 
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
@@ -105,7 +113,6 @@ public class Main {
 
 		} else {
 
-
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
 		}
@@ -114,38 +121,49 @@ public class Main {
 
 	private static void updateStudent() {
 
-		String nationalId = getValidNationalId();
-		Student student = studentService.findStudentByNationalId(nationalId);
+	    try {
+	        String nationalId = getValidNationalId();
 
-		if (student == null) {
+	        Student student = studentService.findStudentByNationalId(nationalId);
 
-			System.out.println("Student not found!");
+	        if (student == null) {
+	            System.out.println("Student not found!");
+	            return;
+	        }
 
-			return;
+	        while (true) {
 
-		}
+	            try {
+	                String name = StudentInputHandler.readName();
+	                int age = StudentInputHandler.readAge();
+	                double grade = StudentInputHandler.readGrade();
 
-		while (true) {
-			
-			String name = StudentInputHandler.readName();
-			int age = StudentInputHandler.readAge();
-			double grade = StudentInputHandler.readGrade();
+	                if (studentService.updateStudent(nationalId, name, age, grade)) {
 
-			if (studentService.updateStudent(nationalId, name, age, grade)) {
+	                    System.out.println("Student updated successfully!");
+	                    break;
 
-				System.out.println("Student updated successfully!");
+	                } else {
+	                    System.out.println("Student could not be updated!");
+	                    break;
+	                }
 
-				break;
+	            } catch (IllegalArgumentException e) {
 
-			} else {
+	                System.out.println(e.getMessage());
+	            }
+	        }
 
+	    } catch (SQLException e) {
 
-				System.out.println(ErrorMessage.INVALID_INPUT);
+	        logger.error("Database error while updating student", e);
+	        System.out.println("Database error!");
 
-			}
+	    } catch (Exception e) {
 
-		}
-
+	        logger.error("Unexpected error while updating student", e);
+	        System.out.println("Unexpected error!");
+	    }
 	}
 
 	private static void deleteStudent() {
@@ -154,7 +172,6 @@ public class Main {
 		Student student = studentService.findStudentByNationalId(nationalId);
 
 		if (student == null) {
-
 
 			System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
@@ -235,15 +252,24 @@ public class Main {
 
 			courseService.addCourse(course);
 
-			logger.info("Course added successfully. Course Code: {}", courseCode);
+			logger.info("Course added successfully. Course code: {}", courseCode);
 
 			System.out.println("\nCourse added successfully!");
 
-		} catch (IllegalArgumentException e) {
+		} catch (SQLException e) {
+
+			logger.error("Database error while adding course", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
+
+		} catch (RuntimeException e) {
 
 			logger.warn("Failed to add course: {}", e.getMessage());
-
 			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while adding course", e);
+			System.out.println("An unexpected error occurred.");
 		}
 	}
 
@@ -258,23 +284,31 @@ public class Main {
 
 			if (course != null) {
 
-				logger.info("Course found. Course Code: {}", courseCode);
+				logger.info("Course found. Course code: {}", courseCode);
 
 				showCourseInfo(course);
 
 			} else {
 
-				logger.warn("Course not found. Course Code: {}", courseCode);
-
+				logger.warn("Course not found. Course code: {}", courseCode);
 
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
 
-		} catch (IllegalArgumentException e) {
+		} catch (SQLException e) {
 
-			logger.warn("Invalid course search input: {}", e.getMessage());
+			logger.error("Database error while searching for course", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
 
+		} catch (RuntimeException e) {
+
+			logger.warn("Failed to find course: {}", e.getMessage());
 			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while searching for course", e);
+			System.out.println("An unexpected error occurred.");
 		}
 	}
 
@@ -282,22 +316,39 @@ public class Main {
 
 		System.out.println("\n===== All Courses =====");
 
-		List<Course> courses = courseService.getAllCourses();
+		try {
+			List<Course> courses = courseService.getAllCourses();
 
-		if (courses.isEmpty()) {
+			if (courses.isEmpty()) {
 
-			logger.info("No courses found.");
+				logger.info("No courses found.");
 
+				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
-			System.out.println(ErrorMessage.DATA_NOT_FOUND);
+				return;
+			}
 
-			return;
-		}
+			logger.info("Displaying {} courses.", courses.size());
 
-		logger.info("Displaying {} courses.", courses.size());
+			for (Course course : courses) {
 
-		for (Course course : courses) {
-			showCourseInfo(course);
+				showCourseInfo(course);
+			}
+
+		} catch (SQLException e) {
+
+			logger.error("Database error while retrieving courses", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
+
+		} catch (RuntimeException e) {
+
+			logger.warn("Failed to retrieve courses: {}", e.getMessage());
+			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while retrieving courses", e);
+			System.out.println("An unexpected error occurred.");
 		}
 	}
 
@@ -305,7 +356,7 @@ public class Main {
 
 		System.out.println("\n===== Update Course =====");
 
-		logger.info("Entering updateCourse method");
+		logger.debug("Entering updateCourse method");
 
 		try {
 			String courseCode = CourseInputHandler.readCourseCode();
@@ -317,21 +368,30 @@ public class Main {
 
 			System.out.println("\nCourse updated successfully!");
 
-		} catch (IllegalArgumentException e) {
+		} catch (SQLException e) {
+
+			logger.error("Database error while updating course", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
+
+		} catch (RuntimeException e) {
 
 			logger.warn("Failed to update course: {}", e.getMessage());
-
 			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while updating course", e);
+			System.out.println("An unexpected error occurred.");
 		}
 
-		logger.info("Exiting updateCourse method");
+		logger.debug("Exiting updateCourse method");
 	}
 
 	public static void deleteCourse() {
 
 		System.out.println("\n===== Delete Course =====");
 
-		logger.info("Entering deleteCourse method");
+		logger.debug("Entering deleteCourse method");
 
 		try {
 			String courseCode = CourseInputHandler.readCourseCode();
@@ -342,14 +402,23 @@ public class Main {
 
 			System.out.println("\nCourse deleted successfully!");
 
-		} catch (IllegalArgumentException e) {
+		} catch (SQLException e) {
+
+			logger.error("Database error while deleting course", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
+
+		} catch (RuntimeException e) {
 
 			logger.warn("Failed to delete course: {}", e.getMessage());
-
 			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while deleting course", e);
+			System.out.println("An unexpected error occurred.");
 		}
 
-		logger.info("Exiting deleteCourse method");
+		logger.debug("Exiting deleteCourse method");
 	}
 
 	private static void showCourseInfo(Course course) {
@@ -378,11 +447,13 @@ public class Main {
 
 		} catch (IllegalArgumentException e) {
 			System.out.println(e.getMessage());
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
 		}
 	}
 
 	private static void removeCourseFromStudent() {
-		
+
 		String nationalId = StudentInputHandler.readNationalId();
 		String courseCode = CourseInputHandler.readCourseCode();
 
@@ -399,11 +470,13 @@ public class Main {
 
 		} catch (IllegalArgumentException e) {
 			System.out.println(e.getMessage());
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
 		}
 	}
 
 	private static void showStudentCourses() {
-		
+
 		String nationalId = StudentInputHandler.readNationalId();
 
 		try {
@@ -435,22 +508,26 @@ public class Main {
 	}
 
 	private static void showStudentsByCourse() {
-		
-		String courseCode = CourseInputHandler.readCourseCode();
 
-		List<Student> students = studentService.getStudentsByCourse(courseCode);
+		try {
+			String courseCode = CourseInputHandler.readCourseCode();
 
-		if (students.isEmpty()) {
+			List<Student> students = studentService.getStudentsByCourse(courseCode);
 
-			System.out.println(ErrorMessage.DATA_NOT_FOUND);
-			return;
-		}
+			if (students.isEmpty()) {
 
-		System.out.println("\nStudents registered in " + courseCode);
+				System.out.println(ErrorMessage.DATA_NOT_FOUND);
+				return;
+			}
 
-		for (Student student : students) {
-			System.out.println(showStudentInfo(student));
-			System.out.println("-------------------------");
+			System.out.println("\nStudents registered in " + courseCode);
+
+			for (Student student : students) {
+				System.out.println(showStudentInfo(student));
+				System.out.println("-------------------------");
+			}
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
 		}
 	}
 
@@ -458,13 +535,11 @@ public class Main {
 
 		try {
 
-			
 			String id = StudentInputHandler.readNationalId();
 			String name = StudentInputHandler.readName();
 			int age = StudentInputHandler.readAge();
 			double grade = StudentInputHandler.readGrade();
 
-	
 			Student student = new Student(id, name, age, grade);
 
 			studentDBDAO.addStudent(student);
@@ -499,7 +574,6 @@ public class Main {
 
 	private static void findStudentInDB() {
 
-
 		String id = StudentInputHandler.readNationalId();
 
 		Student student = studentDBDAO.findStudentByNationalId(id);
@@ -516,10 +590,9 @@ public class Main {
 
 	private static void updateStudentInDB() {
 
-
 		String id = StudentInputHandler.readNationalId();
 		String name = StudentInputHandler.readName();
-		int age =StudentInputHandler.readAge();
+		int age = StudentInputHandler.readAge();
 		double grade = StudentInputHandler.readGrade();
 		scanner.nextLine();
 
@@ -538,7 +611,6 @@ public class Main {
 	}
 
 	private static void deleteStudentFromDB() {
-
 
 		String id = StudentInputHandler.readNationalId();
 
@@ -607,7 +679,6 @@ public class Main {
 			} catch (InputMismatchException e) {
 
 				logger.warn("Invalid input in Main Menu. A number was expected");
-
 
 				System.out.println(ErrorMessage.INVALID_INPUT);
 				scanner.nextLine();
@@ -694,7 +765,6 @@ public class Main {
 
 				scanner.nextLine();
 				option = -1;
-
 
 				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
@@ -828,7 +898,6 @@ public class Main {
 
 				scanner.nextLine();
 				option = -1;
-
 
 				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
