@@ -5,7 +5,6 @@ import java.sql.SQLException;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
-import java.sql.SQLException;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -36,9 +35,9 @@ public class Main {
 	private static final Logger logger = LogManager.getLogger(Main.class);
 	private static StudentDAO studentDAO = new StudentDAOImpl();
 	private static CourseDAO courseDAO = new CourseDAOImpl();
+	private static StudentService studentService = new StudentService(studentDAO, courseDAO);
 	private static CourseService courseService = new CourseService(courseDAO);
 	private static StudentDAO studentDBDAO = new StudentDBDAOImpl();
-	private static StudentService studentService = new StudentService(studentDBDAO, courseDAO);
 
 	public static void main(String[] args) {
 
@@ -152,26 +151,6 @@ public class Main {
 
 				System.out.println("Student not found!");
 
-<<<<<<< HEAD
-			return;
-
-		}
-
-		while (true) {
-			
-			String name = StudentInputHandler.readName();
-			int age = StudentInputHandler.readAge();
-			double grade = StudentInputHandler.readGrade();
-
-		    boolean updated =studentService.updateStudent(nationalId, name, age, grade);			
-		    if (updated) {
-
-				System.out.println("Student updated successfully!");
-				break;
-			} else {
-				System.out.println(ErrorMessage.INVALID_INPUT);
-			}
-=======
 				return;
 
 			}
@@ -206,8 +185,8 @@ public class Main {
 		} catch (Exception e) {
 			logger.error("Unexpected error while updating student", e);
 			System.out.println("An unexpected error occurred while updating student");
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 		}
+
 	}
 
 	private static void deleteStudent() {
@@ -545,15 +524,9 @@ public class Main {
 		}
 	}
 
-<<<<<<< HEAD
-	private static void addStudentToDB() throws SQLException{
-
-			
-=======
 	private static void addStudentToDB() {
 
 		try {
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 			String id = StudentInputHandler.readNationalId();
 			String name = StudentInputHandler.readName();
 			int age = StudentInputHandler.readAge();
@@ -565,10 +538,6 @@ public class Main {
 
 			logger.info("Student added to database: {}", id);
 			System.out.println("Student added successfully!");
-<<<<<<< HEAD
-
-		
-=======
 		} catch (SQLException e) {
 			logger.error("Database error while adding student", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
@@ -579,10 +548,9 @@ public class Main {
 			System.out.println("An unexpected error occurred while adding students");
 		}
 
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 	}
 
-	private static void showStudentsFromDB()throws SQLException {
+	private static void showStudentsFromDB() {
 
 		try {
 			List<Student> students = studentDBDAO.getAllStudents();
@@ -614,7 +582,7 @@ public class Main {
 		}
 	}
 
-	private static void findStudentInDB() throws SQLException{
+	private static void findStudentInDB() {
 
 		try {
 			String id = StudentInputHandler.readNationalId();
@@ -640,7 +608,7 @@ public class Main {
 		}
 	}
 
-	private static void updateStudentInDB()throws SQLException {
+	private static void updateStudentInDB() {
 
 		try {
 			String id = StudentInputHandler.readNationalId();
@@ -651,9 +619,6 @@ public class Main {
 
 			Student student = new Student(id, name, age, grade);
 
-<<<<<<< HEAD
-		boolean updated = studentDBDAO.updateStudent(id, name, age, grade);
-=======
 			boolean updated = studentDBDAO.updateStudent(id, student);
 
 			if (updated) {
@@ -661,7 +626,6 @@ public class Main {
 				System.out.println("Student updated successfully!");
 			} else {
 				logger.warn("Student not found for database update: {}", id);
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
@@ -677,7 +641,7 @@ public class Main {
 		}
 	}
 
-	private static void deleteStudentFromDB() throws SQLException{
+	private static void deleteStudentFromDB() {
 
 		try {
 			String id = StudentInputHandler.readNationalId();
@@ -751,7 +715,7 @@ public class Main {
 					System.out.println(ErrorMessage.INVALID_INPUT);
 				}
 
-			}catch (InputMismatchException e) {
+			} catch (InputMismatchException e) {
 
 				logger.warn("Invalid input in Main Menu. A number was expected");
 
@@ -851,65 +815,10 @@ public class Main {
 	 */
 	private static void databaseManagement() {
 
-	    int option;
+		int option;
 
-	    logger.info("Database Management started");
+		logger.info("Database Management started");
 
-<<<<<<< HEAD
-	    do {
-
-	        System.out.println("\n===== Database Management =====");
-	        System.out.println("1. Add Student");
-	        System.out.println("2. View All Students");
-	        System.out.println("3. Find Student");
-	        System.out.println("4. Update Student");
-	        System.out.println("5. Delete Student");
-	        System.out.println("0. Back");
-	        System.out.print("Enter your choice: ");
-	        
-	        try {
-	        option = scanner.nextInt();
-	        scanner.nextLine();
-
-	        
-	            switch (option) {
-
-	            case 1:
-	                logger.info("Database: Add Student");
-	                addStudentToDB();
-	                break;
-
-	            case 2:
-	                logger.info("Database: View All Students");
-	                showStudentsFromDB();
-	                break;
-
-	            case 3:
-	                logger.info("Database: Find Student");
-	                findStudentInDB();
-	                break;
-
-	            case 4:
-	                logger.info("Database: Update Student");
-	                updateStudentInDB();
-	                break;
-
-	            case 5:
-	                logger.info("Database: Delete Student");
-	                deleteStudentFromDB();
-	                break;
-
-	            case 0:
-	                logger.info("Exiting Database Management");
-	                break;
-
-	            default:
-	                logger.warn("Invalid Database Management option: {}", option);
-	                System.out.println(ErrorMessage.INVALID_INPUT);
-	            }
-
-	        }catch (InputMismatchException e) {
-=======
 		do {
 			try {
 				System.out.println("\n===== Database Management =====");
@@ -966,24 +875,8 @@ public class Main {
 				option = -1;
 				System.out.println(ErrorMessage.INVALID_INPUT);
 			}
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 
-	            logger.warn("Invalid input in Database Management menu");
-
-	            System.out.println(ErrorMessage.INVALID_INPUT);
-	            scanner.nextLine();
-
-	            option = -1;
-
-	        } catch (SQLException e) {
-
-	            logger.error("Database operation failed", e);
-
-	            System.out.println(ErrorMessage.DATABASE_ERROR);
-	            option = -1;
-	        }
-
-	    } while (option != 0);
+		} while (option != 0);
 	}
 
 	private static void showCourseMenu() {

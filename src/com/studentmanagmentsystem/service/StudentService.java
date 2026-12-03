@@ -1,6 +1,5 @@
 package com.studentmanagmentsystem.service;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,11 +29,7 @@ public class StudentService {
 	 *
 	 * @param student the student to be added
 	 */
-<<<<<<< HEAD
-	public void addStudent(Student student) throws SQLException{
-=======
 	public void addStudent(Student student)  throws Exception{
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 
 		StudentValidation.getValidNationalId(student.getNationalId());
 
@@ -49,28 +44,16 @@ public class StudentService {
 		studentDAO.addStudent(student);
 	}
 
-<<<<<<< HEAD
-	public List<Student> getAllStudents() throws SQLException{
-		return studentDAO.getAllStudents();
-	}
-
-	public Student findStudentByNationalId(String nationalId) throws SQLException{
-=======
 	public List<Student> getAllStudents()  throws Exception{
 		return studentDAO.getAllStudents();
 	}
 
 	public Student findStudentByNationalId(String nationalId) throws Exception {
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 		StudentValidation.getValidNationalId(nationalId);
 		return studentDAO.findStudentByNationalId(nationalId);
 	}
 
-<<<<<<< HEAD
-	public boolean updateStudent(String nationalId, String name, int age, double grade) throws SQLException{
-=======
 	public boolean updateStudent(String nationalId, String name, int age, double grade)  throws Exception{
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
@@ -89,22 +72,14 @@ public class StudentService {
 		return studentDAO.updateStudent(nationalId, student);
 	}
 
-<<<<<<< HEAD
-	public boolean deleteStudent(String nationalId)throws SQLException {
-=======
 	public boolean deleteStudent(String nationalId) throws Exception {
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 		return studentDAO.deleteStudent(nationalId);
 	}
 
 	/**
 	 * Adds a course to a student
 	 */
-<<<<<<< HEAD
-	public boolean addCourseToStudent(String nationalId, String courseCode) throws SQLException{
-=======
 	public boolean addCourseToStudent(String nationalId, String courseCode) throws Exception {
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -131,11 +106,7 @@ public class StudentService {
 	/**
 	 * Removes a course from a student.
 	 */
-<<<<<<< HEAD
-	public boolean removeCourseFromStudent(String nationalId, String courseCode) throws SQLException{
-=======
 	public boolean removeCourseFromStudent(String nationalId, String courseCode) throws Exception {
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -157,11 +128,7 @@ public class StudentService {
 	/**
 	 * Retrieves all courses registered by a student.
 	 */
-<<<<<<< HEAD
-	public List<Course> getStudentCourses(String nationalId) throws SQLException{
-=======
 	public List<Course> getStudentCourses(String nationalId)  throws Exception{
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -177,11 +144,7 @@ public class StudentService {
 	/**
 	 * Retrieves all students registered in a specific course.
 	 */
-<<<<<<< HEAD
-	public List<Student> getStudentsByCourse(String courseCode)throws SQLException {
-=======
 	public List<Student> getStudentsByCourse(String courseCode) throws Exception {
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 
 		List<Student> studentsByCourse = new ArrayList<>();
 		Course course = courseDAO.findCourseByCode(courseCode);

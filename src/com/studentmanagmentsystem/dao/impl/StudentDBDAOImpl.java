@@ -10,6 +10,7 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.constants.db.Tables;
 import com.studentmanagmentsystem.dao.StudentDAO;
 import com.studentmanagmentsystem.model.Student;
@@ -20,11 +21,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 	private static final Logger logger = LogManager.getLogger(StudentDBDAOImpl.class);
 
 	@Override
-<<<<<<< HEAD
-	public void addStudent(Student student) throws SQLException {
-=======
 	public void addStudent(Student student) throws Exception {
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 
 		logger.info("Adding student with National ID: {}", student.getNationalId());
 
@@ -43,12 +40,9 @@ public class StudentDBDAOImpl implements StudentDAO {
 			statement.executeUpdate();
 
 			logger.info("Student added successfully: {}", student.getNationalId());
-<<<<<<< HEAD
-=======
 
 		} catch (SQLException e) {
 			throw e;
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 		}
 	}
 
@@ -74,11 +68,8 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			return deleted;
 
-<<<<<<< HEAD
-=======
 		}catch (SQLException e) {
 			throw e;
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 		}
 	}
 
@@ -97,11 +88,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			while (resultSet.next()) {
 
-<<<<<<< HEAD
-			Student student = new Student(
-=======
 				Student student = new Student(
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 					    resultSet.getString(Tables.Students.NATIONAL_ID),
 					    resultSet.getString(Tables.Students.NAME),
 					    resultSet.getInt(Tables.Students.AGE),
@@ -113,11 +100,8 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			logger.info("Retrieved {} students successfully", students.size());
 
-<<<<<<< HEAD
-=======
 		}catch (SQLException e) {
 			throw e;
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 		}
 		return students;
 	}
@@ -147,12 +131,10 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			logger.warn("Student not found: {}", nationalId);
 
-<<<<<<< HEAD
-=======
 		}catch (SQLException e) {
 			throw e;
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 		}
+
 		return null;
 	}
 
@@ -183,11 +165,8 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			return updated;
 
-<<<<<<< HEAD
-=======
 		} catch (SQLException e) {
 			throw e;
->>>>>>> 861ddaa (refactor: generalize exception handling across database operations and standardize error handling in Main)
 		}
 	}
 }
