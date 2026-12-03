@@ -10,6 +10,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.dao.impl.CourseDAOImpl;
+import com.studentmanagmentsystem.dao.impl.CourseDBDAOImpl;
 import com.studentmanagmentsystem.dao.impl.FileStudentDAOImpl;
 import com.studentmanagmentsystem.dao.impl.StudentDAOImpl;
 import com.studentmanagmentsystem.model.Course;
@@ -34,10 +35,10 @@ public class Main {
 	static Scanner scanner = new Scanner(System.in);
 	private static final Logger logger = LogManager.getLogger(Main.class);
 	private static StudentDAO studentDAO = new StudentDAOImpl();
-	private static CourseDAO courseDAO = new CourseDAOImpl();
-	private static StudentService studentService = new StudentService(studentDAO, courseDAO);
-	private static CourseService courseService = new CourseService(courseDAO);
+	private static CourseDAO courseDAO = new CourseDBDAOImpl();
 	private static StudentDAO studentDBDAO = new StudentDBDAOImpl();
+	private static StudentService studentService = new StudentService(studentDBDAO, courseDAO);
+	private static CourseService courseService = new CourseService(courseDAO);
 
 	public static void main(String[] args) {
 
@@ -59,8 +60,8 @@ public class Main {
 				Student student = new Student(nationalId, name, age, grade);
 
 				studentService.addStudent(student);
-				System.out.println("Student added successfully!");
 
+				System.out.println("Student added successfully!");
 				break;
 			} catch (IOException e) {
 				logger.error("File error while adding student", e);
@@ -77,6 +78,11 @@ public class Main {
 			}
 		}
 
+				logger.error("Unexpected error while adding student", e);
+				System.out.println("Unexpected error!");
+				break;
+			}
+		}
 	}
 
 	private static void showStudent() {
@@ -187,6 +193,9 @@ public class Main {
 			System.out.println("An unexpected error occurred while updating student");
 		}
 
+	        logger.error("Unexpected error while updating student", e);
+	        System.out.println("Unexpected error!");
+	    }
 	}
 
 	private static void deleteStudent() {
@@ -292,15 +301,24 @@ public class Main {
 
 			courseService.addCourse(course);
 
-			logger.info("Course added successfully. Course Code: {}", courseCode);
+			logger.info("Course added successfully. Course code: {}", courseCode);
 
 			System.out.println("\nCourse added successfully!");
 
-		} catch (IllegalArgumentException e) {
+		} catch (SQLException e) {
+
+			logger.error("Database error while adding course", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
+
+		} catch (RuntimeException e) {
 
 			logger.warn("Failed to add course: {}", e.getMessage());
-
 			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while adding course", e);
+			System.out.println("An unexpected error occurred.");
 		}
 	}
 
@@ -315,22 +333,31 @@ public class Main {
 
 			if (course != null) {
 
-				logger.info("Course found. Course Code: {}", courseCode);
+				logger.info("Course found. Course code: {}", courseCode);
 
 				showCourseInfo(course);
 
 			} else {
 
-				logger.warn("Course not found. Course Code: {}", courseCode);
+				logger.warn("Course not found. Course code: {}", courseCode);
 
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
 
-		} catch (IllegalArgumentException e) {
+		} catch (SQLException e) {
 
-			logger.warn("Invalid course search input: {}", e.getMessage());
+			logger.error("Database error while searching for course", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
 
+		} catch (RuntimeException e) {
+
+			logger.warn("Failed to find course: {}", e.getMessage());
 			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while searching for course", e);
+			System.out.println("An unexpected error occurred.");
 		}
 	}
 
@@ -338,21 +365,39 @@ public class Main {
 
 		System.out.println("\n===== All Courses =====");
 
-		List<Course> courses = courseService.getAllCourses();
+		try {
+			List<Course> courses = courseService.getAllCourses();
 
-		if (courses.isEmpty()) {
+			if (courses.isEmpty()) {
 
-			logger.info("No courses found.");
+				logger.info("No courses found.");
 
-			System.out.println(ErrorMessage.DATA_NOT_FOUND);
+				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 
-			return;
-		}
+				return;
+			}
 
-		logger.info("Displaying {} courses.", courses.size());
+			logger.info("Displaying {} courses.", courses.size());
 
-		for (Course course : courses) {
-			showCourseInfo(course);
+			for (Course course : courses) {
+
+				showCourseInfo(course);
+			}
+
+		} catch (SQLException e) {
+
+			logger.error("Database error while retrieving courses", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
+
+		} catch (RuntimeException e) {
+
+			logger.warn("Failed to retrieve courses: {}", e.getMessage());
+			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while retrieving courses", e);
+			System.out.println("An unexpected error occurred.");
 		}
 	}
 
@@ -360,7 +405,7 @@ public class Main {
 
 		System.out.println("\n===== Update Course =====");
 
-		logger.info("Entering updateCourse method");
+		logger.debug("Entering updateCourse method");
 
 		try {
 			String courseCode = CourseInputHandler.readCourseCode();
@@ -372,21 +417,30 @@ public class Main {
 
 			System.out.println("\nCourse updated successfully!");
 
-		} catch (IllegalArgumentException e) {
+		} catch (SQLException e) {
+
+			logger.error("Database error while updating course", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
+
+		} catch (RuntimeException e) {
 
 			logger.warn("Failed to update course: {}", e.getMessage());
-
 			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while updating course", e);
+			System.out.println("An unexpected error occurred.");
 		}
 
-		logger.info("Exiting updateCourse method");
+		logger.debug("Exiting updateCourse method");
 	}
 
 	public static void deleteCourse() {
 
 		System.out.println("\n===== Delete Course =====");
 
-		logger.info("Entering deleteCourse method");
+		logger.debug("Entering deleteCourse method");
 
 		try {
 			String courseCode = CourseInputHandler.readCourseCode();
@@ -397,14 +451,23 @@ public class Main {
 
 			System.out.println("\nCourse deleted successfully!");
 
-		} catch (IllegalArgumentException e) {
+		} catch (SQLException e) {
+
+			logger.error("Database error while deleting course", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
+
+		} catch (RuntimeException e) {
 
 			logger.warn("Failed to delete course: {}", e.getMessage());
-
 			System.out.println("Error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			logger.error("Unexpected error while deleting course", e);
+			System.out.println("An unexpected error occurred.");
 		}
 
-		logger.info("Exiting deleteCourse method");
+		logger.debug("Exiting deleteCourse method");
 	}
 
 	private static void showCourseInfo(Course course) {
