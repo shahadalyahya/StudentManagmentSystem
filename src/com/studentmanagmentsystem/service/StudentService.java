@@ -30,7 +30,7 @@ public class StudentService {
 	 *
 	 * @param student the student to be added
 	 */
-	public void addStudent(Student student) throws Exception{
+	public void addStudent(Student student)  throws Exception{
 
 		StudentValidation.getValidNationalId(student.getNationalId());
 
@@ -45,16 +45,16 @@ public class StudentService {
 		studentDAO.addStudent(student);
 	}
 
-	public List<Student> getAllStudents() {
+	public List<Student> getAllStudents()  throws Exception{
 		return studentDAO.getAllStudents();
 	}
 
-	public Student findStudentByNationalId(String nationalId) {
+	public Student findStudentByNationalId(String nationalId) throws Exception {
 		StudentValidation.getValidNationalId(nationalId);
 		return studentDAO.findStudentByNationalId(nationalId);
 	}
 
-	public boolean updateStudent(String nationalId, String name, int age, double grade) throws Exception{
+	public boolean updateStudent(String nationalId, String name, int age, double grade)  throws Exception{
 
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
@@ -73,14 +73,14 @@ public class StudentService {
 		return studentDAO.updateStudent(nationalId, student);
 	}
 
-	public boolean deleteStudent(String nationalId) {
+	public boolean deleteStudent(String nationalId) throws Exception {
 		return studentDAO.deleteStudent(nationalId);
 	}
 
 	/**
 	 * Adds a course to a student
 	 */
-	public boolean addCourseToStudent(String nationalId, String courseCode) throws Exception{
+	public boolean addCourseToStudent(String nationalId, String courseCode) throws Exception {
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -107,7 +107,7 @@ public class StudentService {
 	/**
 	 * Removes a course from a student.
 	 */
-	public boolean removeCourseFromStudent(String nationalId, String courseCode) throws Exception{
+	public boolean removeCourseFromStudent(String nationalId, String courseCode) throws Exception {
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -129,7 +129,7 @@ public class StudentService {
 	/**
 	 * Retrieves all courses registered by a student.
 	 */
-	public List<Course> getStudentCourses(String nationalId) {
+	public List<Course> getStudentCourses(String nationalId)  throws Exception{
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -145,7 +145,7 @@ public class StudentService {
 	/**
 	 * Retrieves all students registered in a specific course.
 	 */
-	public List<Student> getStudentsByCourse(String courseCode) throws Exception{
+	public List<Student> getStudentsByCourse(String courseCode) throws Exception {
 
 		List<Student> studentsByCourse = new ArrayList<>();
 		Course course = courseDAO.findCourseByCode(courseCode);

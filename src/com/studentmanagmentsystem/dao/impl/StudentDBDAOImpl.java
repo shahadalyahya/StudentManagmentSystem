@@ -21,7 +21,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 	private static final Logger logger = LogManager.getLogger(StudentDBDAOImpl.class);
 
 	@Override
-	public void addStudent(Student student) {
+	public void addStudent(Student student) throws Exception {
 
 		logger.info("Adding student with National ID: {}", student.getNationalId());
 
@@ -42,13 +42,12 @@ public class StudentDBDAOImpl implements StudentDAO {
 			logger.info("Student added successfully: {}", student.getNationalId());
 
 		} catch (SQLException e) {
-			logger.error("Error adding student with National ID: {}", student.getNationalId(), e);
-			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+			throw e;
 		}
 	}
 
 	@Override
-	public boolean deleteStudent(String nationalId) {
+	public boolean deleteStudent(String nationalId) throws SQLException {
 
 		logger.info("Deleting student with National ID: {}", nationalId);
 
@@ -69,14 +68,13 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			return deleted;
 
-		} catch (SQLException e) {
-			logger.error("Error deleting student: {}", nationalId, e);
-			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+		}catch (SQLException e) {
+			throw e;
 		}
 	}
 
 	@Override
-	public List<Student> getAllStudents() {
+	public List<Student> getAllStudents() throws SQLException {
 
 		logger.info("Retrieving all students from database");
 
@@ -90,24 +88,26 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			while (resultSet.next()) {
 
-				Student student = new Student(resultSet.getString("nationalId"), resultSet.getString("studentName"),
-						resultSet.getInt("age"), resultSet.getDouble("grade"));
+				Student student = new Student(
+					    resultSet.getString(Tables.Students.NATIONAL_ID),
+					    resultSet.getString(Tables.Students.NAME),
+					    resultSet.getInt(Tables.Students.AGE),
+					    resultSet.getDouble(Tables.Students.GRADE)
+					);
 
 				students.add(student);
 			}
 
 			logger.info("Retrieved {} students successfully", students.size());
 
-		} catch (SQLException e) {
-			logger.error("Error retrieving students from database", e);
-			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+		}catch (SQLException e) {
+			throw e;
 		}
-
 		return students;
 	}
 
 	@Override
-	public Student findStudentByNationalId(String nationalId) {
+	public Student findStudentByNationalId(String nationalId) throws SQLException {
 
 		logger.info("Searching for student with National ID: {}", nationalId);
 
@@ -131,16 +131,15 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			logger.warn("Student not found: {}", nationalId);
 
-		} catch (SQLException e) {
-			logger.error("Error finding student: {}", nationalId, e);
-			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+		}catch (SQLException e) {
+			throw e;
 		}
 
 		return null;
 	}
 
 	@Override
-	public boolean updateStudent(String nationalId, Student updatedStudent) {
+	public boolean updateStudent(String nationalId, Student updatedStudent) throws SQLException {
 
 		logger.info("Updating student with National ID: {}", nationalId);
 
@@ -167,8 +166,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 			return updated;
 
 		} catch (SQLException e) {
-			logger.error("Error updating student: {}", nationalId, e);
-			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
+			throw e;
 		}
 	}
 }

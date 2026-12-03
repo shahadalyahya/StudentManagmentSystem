@@ -5,6 +5,8 @@ public final class ErrorMessage {
 	private ErrorMessage() {
 
 	}
+	//File Errors
+	public static final String FILE_ERROR =" Unable to read or write the data file";
 
 	// Database Errors
 	public static final String DATABASE_ERROR = "Database operation failed";
