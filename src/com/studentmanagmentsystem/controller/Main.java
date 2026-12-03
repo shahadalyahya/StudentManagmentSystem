@@ -132,21 +132,15 @@ public class Main {
 			int age = StudentInputHandler.readAge();
 			double grade = StudentInputHandler.readGrade();
 
-			if (studentService.updateStudent(nationalId, name, age, grade)) {
+		    boolean updated =studentService.updateStudent(nationalId, name, age, grade);			
+		    if (updated) {
 
 				System.out.println("Student updated successfully!");
-
 				break;
-
 			} else {
-
-
 				System.out.println(ErrorMessage.INVALID_INPUT);
-
 			}
-
 		}
-
 	}
 
 	private static void deleteStudent() {
@@ -518,9 +512,7 @@ public class Main {
 		double grade = StudentInputHandler.readGrade();
 		scanner.nextLine();
 
-		Student student = new Student(id, name, age, grade);
-
-		boolean updated = studentDBDAO.updateStudent(id, student);
+		boolean updated = studentDBDAO.updateStudent(id, name, age, grade);
 
 		if (updated) {
 			logger.info("Student updated in database: {}", id);
@@ -713,11 +705,12 @@ public class Main {
 	        System.out.println("5. Delete Student");
 	        System.out.println("0. Back");
 	        System.out.print("Enter your choice: ");
-
+	        
+	        try {
 	        option = scanner.nextInt();
 	        scanner.nextLine();
 
-	        try {
+	        
 	            switch (option) {
 
 	            case 1:
@@ -754,9 +747,21 @@ public class Main {
 	                System.out.println(ErrorMessage.INVALID_INPUT);
 	            }
 
+	        }catch (InputMismatchException e) {
+
+	            logger.warn("Invalid input in Database Management menu");
+
+	            System.out.println(ErrorMessage.INVALID_INPUT);
+	            scanner.nextLine();
+
+	            option = -1;
+
 	        } catch (SQLException e) {
+
 	            logger.error("Database operation failed", e);
+
 	            System.out.println(ErrorMessage.DATABASE_ERROR);
+	            option = -1;
 	        }
 
 	    } while (option != 0);
