@@ -5,8 +5,9 @@ public final class ErrorMessage {
 	private ErrorMessage() {
 
 	}
-	//File Errors
-	public static final String FILE_ERROR =" Unable to read or write the data file";
+
+	// File Errors
+	public static final String FILE_ERROR = " Unable to read or write the data file";
 
 	// Database Errors
 	public static final String DATABASE_ERROR = "Database operation failed";
@@ -32,4 +33,15 @@ public final class ErrorMessage {
 	public static final String DATA_ALREADY_EXISTS = "Data already exists";
 
 	public static final String FILE_OPERATION_ERROR = "File operation failed";
+
+	// Student Validation Errors
+	public static final String NATIONAL_ID_REQUIRED = "National ID is required";
+
+	public static final String NATIONAL_ID_INVALID = "National ID must contain exactly 10 digits and start with 1 or 2";
+
+	public static final String STUDENT_NAME_REQUIRED = "Student name is required";
+
+	public static final String INVALID_AGE = "Age must be greater than zero";
+
+	public static final String INVALID_GRADE = "Grade must be between 0 and 100";
 }
