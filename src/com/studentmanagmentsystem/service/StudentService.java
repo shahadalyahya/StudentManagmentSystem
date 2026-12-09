@@ -81,15 +81,9 @@ public class StudentService {
 	 */
 	public List<Course> getStudentCourses(String nationalId) throws Exception {
 
-		StudentValidation.getValidNationalId(nationalId);
+	    StudentValidation.getValidNationalId(nationalId);
 
-		Student student = studentDAO.findStudentByNationalId(nationalId);
-
-		if (student == null) {
-			return new ArrayList<>();
-		}
-
-		return new ArrayList<>(student.getCourses());
+	    return studentDAO.getStudentCourses(nationalId);
 	}
 
 	public String studentStatus(double grade) {
