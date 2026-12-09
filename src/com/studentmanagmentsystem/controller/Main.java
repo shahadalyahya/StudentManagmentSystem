@@ -1,6 +1,5 @@
 package com.studentmanagmentsystem.controller;
 
-import java.io.IOException;
 import java.sql.SQLException;
 import java.util.InputMismatchException;
 import java.util.List;
@@ -8,20 +7,14 @@ import java.util.Scanner;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import com.studentmanagmentsystem.constants.ErrorMessage;
-import com.studentmanagmentsystem.dao.impl.CourseDAOImpl;
 import com.studentmanagmentsystem.dao.impl.CourseDBDAOImpl;
-import com.studentmanagmentsystem.dao.impl.FileStudentDAOImpl;
-import com.studentmanagmentsystem.dao.impl.StudentDAOImpl;
 import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.service.CourseService;
 import com.studentmanagmentsystem.service.StudentService;
 import com.studentmanagmentsystem.util.CourseInputHandler;
 import com.studentmanagmentsystem.util.StudentInputHandler;
-import com.studentmanagmentsystem.validation.StudentValidation;
-import com.studentmanagmentsystem.dao.StudentDAO;
 import com.studentmanagmentsystem.dao.CourseDAO;
-import com.studentmanagmentsystem.dao.impl.StudentDBDAOImpl;
 
 /**
  * Provides the main entry point and user interface for the Student Management
@@ -34,14 +27,9 @@ public class Main {
 
 	private static final Logger logger = LogManager.getLogger(Main.class);
 
-	private static StudentDAO studentDAO = new StudentDAOImpl();
-
 	private static CourseDAO courseDAO = new CourseDBDAOImpl();
 
-	private static StudentDAO studentDBDAO = new StudentDBDAOImpl();
-
-	private static StudentService studentService = new StudentService(studentDBDAO, new FileStudentDAOImpl(),
-			courseDAO);
+	private static StudentService studentService = new StudentService();
 
 	private static CourseService courseService = new CourseService(courseDAO);
 

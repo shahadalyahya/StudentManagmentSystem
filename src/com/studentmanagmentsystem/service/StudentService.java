@@ -1,33 +1,23 @@
 package com.studentmanagmentsystem.service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.studentmanagmentsystem.constants.ErrorMessage;
-import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.dao.StudentDAO;
+import com.studentmanagmentsystem.dao.impl.FileStudentDAOImpl;
+import com.studentmanagmentsystem.dao.impl.StudentDBDAOImpl;
 import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.validation.StudentValidation;
 
 public class StudentService {
 
-	private StudentDAO studentDAO;
-	private CourseDAO courseDAO;
-	private StudentDAO fileStudentDAO;
+	private StudentDAO studentDAO = new StudentDBDAOImpl();
+	private StudentDAO fileStudentDAO = new FileStudentDAOImpl();
 	private static final Logger logger = LogManager.getLogger(StudentService.class);
-
-	/**
-	 * Creates a StudentService with the specified DAOs
-	 */
-	public StudentService(StudentDAO studentDAO, StudentDAO fileStudentDAO, CourseDAO courseDAO) {
-		this.studentDAO = studentDAO;
-		this.courseDAO = courseDAO;
-		this.fileStudentDAO = fileStudentDAO;
-	}
 
 	/**
 	 * Validates student information and adds the student if all data is valid and
