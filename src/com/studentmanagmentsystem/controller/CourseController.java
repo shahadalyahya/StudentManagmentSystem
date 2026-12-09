@@ -7,6 +7,7 @@ import java.util.Scanner;
 
 import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.model.Course;
+import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.service.CourseService;
 import com.studentmanagmentsystem.util.CourseInputHandler;
 import org.apache.logging.log4j.LogManager;
@@ -18,12 +19,20 @@ public class CourseController {
 	private final Logger logger = LogManager.getLogger(Main.class);
 	static Scanner scanner = new Scanner(System.in);
 	
-	
 	public void showCourseInfo(Course course) {
 		System.out.println("----------------------------");
 		System.out.println("Course Code : " + course.getCourseCode());
 		System.out.println("Course Name : " + course.getCourseName());
 		System.out.println("----------------------------");
+	}
+	
+	
+	private static void showStudentsInfo(Student student) {
+		System.out.println("National ID: "+ student.getNationalId());
+		System.out.println("Name: "+ student.getName());
+		System.out.println("Age: "+ student.getAge());
+		System.out.println("Grade: "+ student.getGrade());
+		System.out.println("\n\n");
 	}
 	
 	public void addCourse() {
@@ -144,6 +153,34 @@ public class CourseController {
 		logger.debug("Exiting deleteCourse method");
 	}
 	
+	public void retriveCourseStudents() {
+		System.out.println("\n===== retrive Course Students =====");
+		logger.debug("Entering retriveCourseStudents method");
+		try {
+			String courseCode = CourseInputHandler.readCourseCode();
+			List<Student> students =courseService.retriveCourseStudents(courseCode);
+			if (students.isEmpty()) {
+				System.out.println(ErrorMessage.DATA_NOT_FOUND);
+				return ; 
+			}
+			for(Student student : students) {showStudentsInfo(student);};
+			logger.info("retrive Course Students done successfully. Course code: {}", courseCode);
+			System.out.println("\netrive Course Students done successfully");
+		}catch(SQLException e) {
+			logger.error("Database error while retriving students", e);
+			System.out.println(ErrorMessage.DATABASE_ERROR);
+		}catch(RuntimeException e) {
+			logger.warn("Failed to retrive Students: {}", e.getMessage());
+			System.out.println("Error: " + e.getMessage());
+		}catch(Exception e) {
+			logger.error("Unexpected error while etriving students", e);
+			System.out.println("An unexpected error occurred.");
+		}
+		logger.debug("Exiting retriveCourseStudents method");
+	}
+	
+	
+	
 	
 	public void showCourseMenu() {
 		int option;
@@ -155,6 +192,7 @@ public class CourseController {
 			System.out.println("3. Search for a Course");
 			System.out.println("4. Update Course");
 			System.out.println("5. Delete Course");
+			System.out.println("6. Retrive Course Students");
 			System.out.println("0. Back to Main Menu");
 			System.out.print("Enter your choice: ");
 			try {
@@ -181,6 +219,10 @@ public class CourseController {
 				case 5:
 					logger.info("User selected delete Course");
 					deleteCourse();
+					break;
+				case 6:
+					logger.info("User selected retrive course students");
+					retriveCourseStudents();
 					break;
 				case 0:
 					logger.info("User returned to Main Menu from Course Management");

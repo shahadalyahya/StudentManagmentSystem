@@ -10,6 +10,7 @@ import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.dao.impl.CourseDBDAOImpl;
 import com.studentmanagmentsystem.model.Course;
+import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.validation.CourseValidation;
 
 public class CourseService {
@@ -78,5 +79,15 @@ public class CourseService {
 		logger.debug("Course code validated successfully: {}", courseCode);
 		courseDAO.deleteCourse(courseCode);
 		logger.info("Exiting deleteCourse method");
+	}
+	
+	
+	public List<Student> retriveCourseStudents(String courseCode)throws Exception{
+		logger.info("Entering retriveCourseStudents method");
+		CourseValidation.validateCourseCode(courseCode);
+		logger.debug("Course code validated successfully: {}", courseCode);
+		List<Student> students = courseDAO.retriveCourseStudents(courseCode);
+		logger.info("Exiting retriveCourseStudents method");
+		return students;
 	}
 }
