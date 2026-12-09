@@ -1,6 +1,5 @@
 package com.studentmanagmentsystem.service;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,7 +29,7 @@ public class StudentService {
 	 *
 	 * @param student the student to be added
 	 */
-	public void addStudent(Student student)  throws Exception{
+	public void addStudent(Student student) throws Exception {
 
 		StudentValidation.getValidNationalId(student.getNationalId());
 
@@ -45,7 +44,7 @@ public class StudentService {
 		studentDAO.addStudent(student);
 	}
 
-	public List<Student> getAllStudents()  throws Exception{
+	public List<Student> getAllStudents() throws Exception {
 		return studentDAO.getAllStudents();
 	}
 
@@ -54,7 +53,7 @@ public class StudentService {
 		return studentDAO.findStudentByNationalId(nationalId);
 	}
 
-	public boolean updateStudent(String nationalId, String name, int age, double grade)  throws Exception{
+	public boolean updateStudent(String nationalId, String name, int age, double grade) throws Exception {
 
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
@@ -78,58 +77,9 @@ public class StudentService {
 	}
 
 	/**
-	 * Adds a course to a student
+	 * Retrieves all courses registered by a student
 	 */
-	public boolean addCourseToStudent(String nationalId, String courseCode) throws Exception {
-
-		StudentValidation.getValidNationalId(nationalId);
-
-		Student student = studentDAO.findStudentByNationalId(nationalId);
-
-		if (student == null) {
-			return false;
-		}
-
-		Course course = courseDAO.findCourseByCode(courseCode);
-
-		if (course == null) {
-			return false;
-		}
-
-		if (student.getCourses().contains(course)) {
-			return false;
-		}
-
-		student.getCourses().add(course);
-		return true;
-	}
-
-	/**
-	 * Removes a course from a student.
-	 */
-	public boolean removeCourseFromStudent(String nationalId, String courseCode) throws Exception {
-
-		StudentValidation.getValidNationalId(nationalId);
-
-		Student student = studentDAO.findStudentByNationalId(nationalId);
-
-		if (student == null) {
-			return false;
-		}
-
-		Course course = courseDAO.findCourseByCode(courseCode);
-
-		if (course == null) {
-			return false;
-		}
-
-		return student.getCourses().remove(course);
-	}
-
-	/**
-	 * Retrieves all courses registered by a student.
-	 */
-	public List<Course> getStudentCourses(String nationalId)  throws Exception{
+	public List<Course> getStudentCourses(String nationalId) throws Exception {
 
 		StudentValidation.getValidNationalId(nationalId);
 
@@ -140,27 +90,6 @@ public class StudentService {
 		}
 
 		return new ArrayList<>(student.getCourses());
-	}
-
-	/**
-	 * Retrieves all students registered in a specific course.
-	 */
-	public List<Student> getStudentsByCourse(String courseCode) throws Exception {
-
-		List<Student> studentsByCourse = new ArrayList<>();
-		Course course = courseDAO.findCourseByCode(courseCode);
-
-		if (course == null) {
-			return studentsByCourse;
-		}
-
-		for (Student student : studentDAO.getAllStudents()) {
-			if (student.getCourses().contains(course)) {
-				studentsByCourse.add(student);
-			}
-		}
-
-		return studentsByCourse;
 	}
 
 	public String studentStatus(double grade) {
