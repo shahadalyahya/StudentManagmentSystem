@@ -493,7 +493,6 @@ public class Main {
 		System.out.println("4. Update Student");
 		System.out.println("5. Delete Student");
 		System.out.println("6. View Student Courses");
-		System.out.println("9. View Students by Course");
 		System.out.println("0. Back to Main Menu");
 		System.out.print("\nEnter your choice: ");
 	}
