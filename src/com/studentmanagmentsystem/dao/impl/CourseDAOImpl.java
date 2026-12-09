@@ -7,8 +7,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.studentmanagmentsystem.constants.ErrorMessage;
+import com.studentmanagmentsystem.constants.db.Tables.Students;
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.model.Course;
+import com.studentmanagmentsystem.model.Student;
 
 public class CourseDAOImpl implements CourseDAO {
 
@@ -92,5 +94,11 @@ public class CourseDAOImpl implements CourseDAO {
 
 		logger.info("Course deleted successfully. Course code: {}", courseCode);
 		logger.info("Exiting deleteCourse method");
+	}
+
+	@Override
+	public List<Student> retriveCourseStudents(String codeCourse) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 }
