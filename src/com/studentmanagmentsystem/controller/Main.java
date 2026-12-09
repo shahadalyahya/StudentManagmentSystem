@@ -40,7 +40,8 @@ public class Main {
 
 	private static StudentDAO studentDBDAO = new StudentDBDAOImpl();
 
-	private static StudentService studentService = new StudentService(studentDBDAO, courseDAO);
+	private static StudentService studentService = new StudentService(studentDBDAO, new FileStudentDAOImpl(),
+			courseDAO);
 
 	private static CourseService courseService = new CourseService(courseDAO);
 
@@ -224,7 +225,6 @@ public class Main {
 			double grade = StudentInputHandler.readGrade();
 			Student student = new Student(id, name, age, grade);
 			studentService.addStudent(student);
-			logger.info("Student added to database: {}", id);
 			System.out.println("Student added successfully!");
 		} catch (SQLException e) {
 			logger.error("Database error while adding student", e);

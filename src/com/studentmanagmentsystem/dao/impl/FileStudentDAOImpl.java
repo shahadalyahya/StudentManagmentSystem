@@ -32,8 +32,7 @@ public class FileStudentDAOImpl implements StudentDAO {
 	@Override
 	public void addStudent(Student student) {
 
-		logger.info("Starting to add student");
-
+		logger.info("Starting adding Student into file: {}", student.getNationalId());
 		String data = student.getNationalId() + "," + student.getName() + "," + student.getAge() + ","
 				+ student.getGrade();
 
@@ -48,7 +47,7 @@ public class FileStudentDAOImpl implements StudentDAO {
 			throw new UncheckedIOException(ErrorMessage.FILE_OPERATION_ERROR, e);
 		}
 
-		logger.info("Student added successfully");
+		logger.info("Student successfully saved to file: {}", student.getNationalId());
 	}
 
 	@Override

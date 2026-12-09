@@ -24,8 +24,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 	@Override
 	public void addStudent(Student student) throws Exception {
 
-		logger.info("Adding student with National ID: {}", student.getNationalId());
-
+		logger.info("Attempting to add student to database: {}", student.getNationalId());
 		String sql = "INSERT INTO " + Tables.Students.TABLE_NAME + " (" + Tables.Students.NATIONAL_ID + ", "
 				+ Tables.Students.NAME + ", " + Tables.Students.AGE + ", " + Tables.Students.GRADE + ")"
 				+ " VALUES (?, ?, ?, ?)";
@@ -40,8 +39,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			statement.executeUpdate();
 
-			logger.info("Student added successfully: {}", student.getNationalId());
-
+			logger.info("Student successfully inserted into database: {}", student.getNationalId());
 		} catch (SQLException e) {
 			throw e;
 		}
@@ -181,7 +179,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 				+ Tables.Enrollment.NATIONAL_ID + " = ?";
 
 		try (Connection connection = DBConnection.getConnection();
-	PreparedStatement statement = connection.prepareStatement(sql)) {
+				PreparedStatement statement = connection.prepareStatement(sql)) {
 
 			statement.setString(1, nationalId);
 
