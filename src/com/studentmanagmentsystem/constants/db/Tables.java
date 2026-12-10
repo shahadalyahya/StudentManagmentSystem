@@ -27,6 +27,7 @@ public class Tables {
 		public static final String COURSE_NAME = "courseName";
 	}
 	
+
 	public static class Enrollment {
 
 	    private Enrollment() {
@@ -35,5 +36,6 @@ public class Tables {
 	    public static final String TABLE_NAME = "Enrollments";
 	    public static final String NATIONAL_ID = "nationalId";
 	    public static final String COURSE_CODE = "courseCode";
+
 	}
 }

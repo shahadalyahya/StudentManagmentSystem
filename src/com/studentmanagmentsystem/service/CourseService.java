@@ -8,18 +8,16 @@ import org.apache.logging.log4j.Logger;
 
 import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.dao.CourseDAO;
+import com.studentmanagmentsystem.dao.impl.CourseDBDAOImpl;
 import com.studentmanagmentsystem.model.Course;
+import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.validation.CourseValidation;
 
 public class CourseService {
 
 	private static final Logger logger = LogManager.getLogger(CourseService.class);
-	private final CourseDAO courseDAO;
+	private CourseDAO courseDAO = new CourseDBDAOImpl();
 
-	public CourseService(CourseDAO courseDAO) {
-		this.courseDAO = courseDAO;
-		logger.info("CourseService initialized successfully");
-	}
 
 	public void addCourse(Course course) throws Exception{
 
@@ -81,5 +79,15 @@ public class CourseService {
 		logger.debug("Course code validated successfully: {}", courseCode);
 		courseDAO.deleteCourse(courseCode);
 		logger.info("Exiting deleteCourse method");
+	}
+	
+	
+	public List<Student> retriveCourseStudents(String courseCode)throws Exception{
+		logger.info("Entering retriveCourseStudents method");
+		CourseValidation.validateCourseCode(courseCode);
+		logger.debug("Course code validated successfully: {}", courseCode);
+		List<Student> students = courseDAO.retriveCourseStudents(courseCode);
+		logger.info("Exiting retriveCourseStudents method");
+		return students;
 	}
 }

@@ -11,8 +11,10 @@ import org.apache.logging.log4j.LogManager;
 
 import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.constants.db.Tables;
+import com.studentmanagmentsystem.constants.db.Tables.Students;
 import com.studentmanagmentsystem.dao.CourseDAO;
 import com.studentmanagmentsystem.model.Course;
+import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.util.DBConnection;
 
 public class CourseDBDAOImpl implements CourseDAO {
@@ -158,6 +160,43 @@ public class CourseDBDAOImpl implements CourseDAO {
 	        logger.error("Failed to delete course: {}", courseCode, e);
 			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
 		}
+	}
+
+	@Override
+	public List<Student> retriveCourseStudents(String codeCourse) throws SQLException {
+		List<Student> students = new ArrayList<Student>();
+		String sql = "SELECT s.nationalId, s.studentName, s.age, s.grade " +
+			    "FROM dbo." + Tables.Courses.TABLE_NAME + " c " +
+			    "INNER JOIN dbo." + Tables.Enrollments.TABLE_NAME + " e " +
+			    "ON c." + Tables.Courses.COURSE_CODE +
+			    " = e." + Tables.Enrollments.COURSE_CODE + " " +
+			    "LEFT JOIN dbo." + Tables.Students.TABLE_NAME + " s " +
+			    "ON s." + Tables.Students.NATIONAL_ID +
+			    " = e." + Tables.Enrollments.NATIONAL_ID + " " +
+			    "WHERE c." + Tables.Courses.COURSE_CODE + " = ?";
+		try(Connection connection = DBConnection.getConnection();
+				PreparedStatement statment = connection.prepareStatement(sql) ){
+			statment.setString(1,codeCourse);
+			try (ResultSet resultSet = statment.executeQuery()) {
+				while(resultSet.next()) {
+					Student student = new Student(
+							resultSet.getString("nationalId") , 
+							resultSet.getString("studentName"),
+							resultSet.getInt("age"),
+							resultSet.getDouble("grade"));
+					students.add(student);
+				}
+			}
+		}catch(SQLException e) {
+		    logger.error("Failed to retrieve course students", e);
+		    throw e;
+		} if (students.isEmpty()) {
+	        logger.info("No students enrolled in course: {}", codeCourse);
+	    } else {
+	        logger.info("Retrieved {} students for course: {}", students.size(), codeCourse);
+	    }
+		
+		return students;
 	}
 
 }
