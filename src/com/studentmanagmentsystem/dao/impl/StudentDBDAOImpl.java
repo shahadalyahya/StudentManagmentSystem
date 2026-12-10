@@ -13,6 +13,7 @@ import org.apache.logging.log4j.Logger;
 import com.studentmanagmentsystem.constants.ErrorMessage;
 import com.studentmanagmentsystem.constants.db.Tables;
 import com.studentmanagmentsystem.dao.StudentDAO;
+import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.util.DBConnection;
 
@@ -23,8 +24,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 	@Override
 	public void addStudent(Student student) throws Exception {
 
-		logger.info("Adding student with National ID: {}", student.getNationalId());
-
+		logger.info("Attempting to add student to database: {}", student.getNationalId());
 		String sql = "INSERT INTO " + Tables.Students.TABLE_NAME + " (" + Tables.Students.NATIONAL_ID + ", "
 				+ Tables.Students.NAME + ", " + Tables.Students.AGE + ", " + Tables.Students.GRADE + ")"
 				+ " VALUES (?, ?, ?, ?)";
@@ -39,8 +39,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			statement.executeUpdate();
 
-			logger.info("Student added successfully: {}", student.getNationalId());
-
+			logger.info("Student successfully inserted into database: {}", student.getNationalId());
 		} catch (SQLException e) {
 			throw e;
 		}
@@ -68,7 +67,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			return deleted;
 
-		}catch (SQLException e) {
+		} catch (SQLException e) {
 			throw e;
 		}
 	}
@@ -88,19 +87,16 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			while (resultSet.next()) {
 
-				Student student = new Student(
-					    resultSet.getString(Tables.Students.NATIONAL_ID),
-					    resultSet.getString(Tables.Students.NAME),
-					    resultSet.getInt(Tables.Students.AGE),
-					    resultSet.getDouble(Tables.Students.GRADE)
-					);
+				Student student = new Student(resultSet.getString(Tables.Students.NATIONAL_ID),
+						resultSet.getString(Tables.Students.NAME), resultSet.getInt(Tables.Students.AGE),
+						resultSet.getDouble(Tables.Students.GRADE));
 
 				students.add(student);
 			}
 
 			logger.info("Retrieved {} students successfully", students.size());
 
-		}catch (SQLException e) {
+		} catch (SQLException e) {
 			throw e;
 		}
 		return students;
@@ -131,7 +127,7 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			logger.warn("Student not found: {}", nationalId);
 
-		}catch (SQLException e) {
+		} catch (SQLException e) {
 			throw e;
 		}
 
@@ -168,5 +164,43 @@ public class StudentDBDAOImpl implements StudentDAO {
 		} catch (SQLException e) {
 			throw e;
 		}
+	}
+
+	@Override
+	public List<Course> getStudentCourses(String nationalId) throws Exception {
+
+		logger.info("Retrieving courses for student: {}", nationalId);
+
+		List<Course> courses = new ArrayList<>();
+
+		String sql = "SELECT c." + Tables.Courses.COURSE_CODE + ", " + "c." + Tables.Courses.COURSE_NAME + " FROM "
+				+ Tables.Courses.TABLE_NAME + " c" + " INNER JOIN " + Tables.Enrollment.TABLE_NAME + " e" + " ON c."
+				+ Tables.Courses.COURSE_CODE + " = e." + Tables.Enrollment.COURSE_CODE + " WHERE e."
+				+ Tables.Enrollment.NATIONAL_ID + " = ?";
+
+		try (Connection connection = DBConnection.getConnection();
+				PreparedStatement statement = connection.prepareStatement(sql)) {
+
+			statement.setString(1, nationalId);
+
+			try (ResultSet resultSet = statement.executeQuery()) {
+
+				while (resultSet.next()) {
+
+					Course course = new Course(resultSet.getString(Tables.Courses.COURSE_CODE),
+							resultSet.getString(Tables.Courses.COURSE_NAME));
+
+					courses.add(course);
+				}
+
+				logger.info("Retrieved {} courses for student: {}", courses.size(), nationalId);
+			}
+
+		} catch (SQLException e) {
+			logger.error("Failed to retrieve courses for student: {}", nationalId, e);
+			throw e;
+		}
+
+		return courses;
 	}
 }
