@@ -167,12 +167,12 @@ public class CourseDBDAOImpl implements CourseDAO {
 		List<Student> students = new ArrayList<Student>();
 		String sql = "SELECT s.nationalId, s.studentName, s.age, s.grade " +
 			    "FROM dbo." + Tables.Courses.TABLE_NAME + " c " +
-			    "INNER JOIN dbo." + Tables.Enrollments.TABLE_NAME + " e " +
+			    "INNER JOIN dbo." + Tables.Enrollment.TABLE_NAME + " e " +
 			    "ON c." + Tables.Courses.COURSE_CODE +
-			    " = e." + Tables.Enrollments.COURSE_CODE + " " +
+			    " = e." + Tables.Enrollment.COURSE_CODE + " " +
 			    "LEFT JOIN dbo." + Tables.Students.TABLE_NAME + " s " +
 			    "ON s." + Tables.Students.NATIONAL_ID +
-			    " = e." + Tables.Enrollments.NATIONAL_ID + " " +
+			    " = e." + Tables.Enrollment.NATIONAL_ID + " " +
 			    "WHERE c." + Tables.Courses.COURSE_CODE + " = ?";
 		try(Connection connection = DBConnection.getConnection();
 				PreparedStatement statment = connection.prepareStatement(sql) ){
