@@ -2,6 +2,7 @@ package com.studentmanagmentsystem.dao;
 
 import java.util.List;
 
+import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 
 /**
@@ -48,5 +49,9 @@ public interface StudentDAO {
 	 * @return true if the student was updated successfully, false if not found
 	 */
 	public boolean updateStudent(String nationalId, Student updatedStudent) throws Exception;
+	
+	default List<Course> getStudentCourses(String nationalId) throws Exception {
+		return null;
+	}
 
 }
