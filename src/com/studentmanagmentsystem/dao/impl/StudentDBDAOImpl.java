@@ -31,8 +31,6 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 		try (Connection connection = DBConnection.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
-			
-			connection.setAutoCommit(false);
 
 			statement.setString(1, student.getNationalId());
 			statement.setString(2, student.getName());
@@ -41,8 +39,6 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 			statement.executeUpdate();
 
-		    connection.commit();
-		    
 			logger.info("Student successfully inserted into database: {}", student.getNationalId());
 		} catch (SQLException e) {
 			throw e;
@@ -54,28 +50,43 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 		logger.info("Deleting student with National ID: {}", nationalId);
 
-		String sql = "DELETE FROM " + Tables.Students.TABLE_NAME + " WHERE " + Tables.Students.NATIONAL_ID + " = ?";
+		String deleteEnrollment = "DELETE FROM " + Tables.Enrollment.TABLE_NAME + " WHERE "
+				+ Tables.Enrollment.NATIONAL_ID + " = ?";
 
-		try (Connection connection = DBConnection.getConnection();
-				PreparedStatement statement = connection.prepareStatement(sql)) {
-			
+		String deleteStudent = "DELETE FROM " + Tables.Students.TABLE_NAME + " WHERE " + Tables.Students.NATIONAL_ID
+				+ " = ?";
+
+		try (Connection connection = DBConnection.getConnection()) {
+
 			connection.setAutoCommit(false);
 
-			statement.setString(1, nationalId);
+			try {
 
-			boolean deleted = statement.executeUpdate() > 0;
+				try (PreparedStatement enrollmentStatement = connection.prepareStatement(deleteEnrollment)) {
 
-			if (deleted) {
-			    connection.commit();
-				logger.info("Student deleted successfully: {}", nationalId);
-			} else {
-				logger.warn("Student not found for deletion: {}", nationalId);
+					enrollmentStatement.setString(1, nationalId);
+					enrollmentStatement.executeUpdate();
+				}
+
+				try (PreparedStatement studentStatement = connection.prepareStatement(deleteStudent)) {
+
+					studentStatement.setString(1, nationalId);
+
+					boolean deleted = studentStatement.executeUpdate() > 0;
+
+					if (deleted) {
+						connection.commit();
+						logger.info("Student deleted successfully: {}", nationalId);
+					} else {
+						logger.warn("Student not found for deletion: {}", nationalId);
+					}
+
+					return deleted;
+				}
+
+			} catch (SQLException e) {
+				throw e;
 			}
-
-			return deleted;
-
-		} catch (SQLException e) {
-			throw e;
 		}
 	}
 
@@ -152,8 +163,6 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 		try (Connection connection = DBConnection.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
-			
-			connection.setAutoCommit(false);
 
 			statement.setString(1, updatedStudent.getName());
 			statement.setInt(2, updatedStudent.getAge());
@@ -163,7 +172,6 @@ public class StudentDBDAOImpl implements StudentDAO {
 			boolean updated = statement.executeUpdate() > 0;
 
 			if (updated) {
-			    connection.commit();
 				logger.info("Student updated successfully: {}", nationalId);
 			} else {
 				logger.warn("Student not found for update: {}", nationalId);
