@@ -136,32 +136,48 @@ public class CourseDBDAOImpl implements CourseDAO {
 	}
 
 	@Override
-	public void deleteCourse(String courseCode) throws SQLException{
+	public void deleteCourse(String courseCode) throws SQLException {
+
 	    logger.debug("Attempting to delete course: {}", courseCode);
 
-		String sql = "DELETE FROM "+Tables.Courses.TABLE_NAME+ " WHERE " + Tables.Courses.COURSE_CODE +
-				" = ?";
-		
-		try(Connection connection = DBConnection.getConnection();
-				PreparedStatement statement = connection.prepareStatement(sql))
-		{
-			
-			statement.setString(1, courseCode);
-			boolean deleted = statement.executeUpdate() > 0;
-			
-			if(!deleted) {
-	            logger.warn("Course not found: {}", courseCode);
-				throw new RuntimeException(ErrorMessage.DATA_NOT_FOUND);
-			}
-			
-	        logger.info("Course deleted successfully: {}", courseCode);
-			
-		}catch(SQLException e) {
-	        logger.error("Failed to delete course: {}", courseCode, e);
-			throw new RuntimeException(ErrorMessage.DATABASE_ERROR, e);
-		}
-	}
+	    String sqlEnrollment = "DELETE FROM "+ Tables.Enrollment.TABLE_NAME+ " WHERE " + Tables.Courses.COURSE_CODE + " = ?";
 
+	    String sqlCourse = "DELETE FROM "+ Tables.Courses.TABLE_NAME+ " WHERE " + Tables.Courses.COURSE_CODE + " = ?";
+
+	    try (Connection connection = DBConnection.getConnection()) {
+
+	        connection.setAutoCommit(false);
+
+	        try (PreparedStatement enrollmentStatement =
+	                    connection.prepareStatement(sqlEnrollment);
+
+	             PreparedStatement courseStatement =
+	                    connection.prepareStatement(sqlCourse)) {
+
+	            enrollmentStatement.setString(1, courseCode);
+	            enrollmentStatement.executeUpdate();
+
+	            courseStatement.setString(1, courseCode);
+
+	            boolean deleted = courseStatement.executeUpdate() > 0;
+
+	            if (!deleted) {
+	                logger.warn("Course not found: {}", courseCode);
+	                throw new RuntimeException(ErrorMessage.DATA_NOT_FOUND);
+	            }
+
+	            connection.commit();
+
+	            logger.info("Course deleted successfully: {}", courseCode);
+
+	        } catch (SQLException | RuntimeException e) {
+	            connection.rollback();
+	            throw e;
+	        }
+	    }
+	}
+	
+	
 	@Override
 	public List<Student> retriveCourseStudents(String codeCourse) throws SQLException {
 		List<Student> students = new ArrayList<Student>();
