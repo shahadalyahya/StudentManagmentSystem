@@ -1,19 +1,14 @@
-package com.studentmanagementsystem.controller;
+package com.studentmanagementsystem;
 
-import java.sql.SQLException;
 import java.util.InputMismatchException;
-import java.util.List;
 import java.util.Scanner;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.studentmanagementsystem.constants.ErrorMessage;
-import com.studentmanagementsystem.dao.CourseDAO;
-import com.studentmanagementsystem.dao.impl.CourseDBDAOImpl;
-import com.studentmanagementsystem.model.Course;
-import com.studentmanagementsystem.service.CourseService;
-import com.studentmanagementsystem.util.CourseInputHandler;
+import com.studentmanagementsystem.controller.CourseController;
+import com.studentmanagementsystem.controller.StudentController;
 
 /**
  * Provides the main entry point and user interface for the Student Management

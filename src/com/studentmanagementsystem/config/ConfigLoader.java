@@ -1,5 +1,5 @@
 
-package com.studentmanagementsystem.util;
+package com.studentmanagementsystem.config;
 
 import java.util.Properties;
 import java.io.InputStream;

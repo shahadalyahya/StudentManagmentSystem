@@ -15,7 +15,7 @@ import com.studentmanagementsystem.constants.db.Tables;
 import com.studentmanagementsystem.dao.StudentDAO;
 import com.studentmanagementsystem.model.Course;
 import com.studentmanagementsystem.model.Student;
-import com.studentmanagementsystem.util.DBConnection;
+import com.studentmanagementsystem.config.DBConnection;
 
 public class StudentDBDAOImpl implements StudentDAO {
 

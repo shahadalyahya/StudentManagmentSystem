@@ -1,5 +1,5 @@
 
-package com.studentmanagementsystem.util;
+package com.studentmanagementsystem.config;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

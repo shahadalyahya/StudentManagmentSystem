@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
 public class CourseController {
 		
 	private  CourseService courseService = new CourseService();
-	private final Logger logger = LogManager.getLogger(Main.class);
+	private final Logger logger = LogManager.getLogger(CourseController.class);
 	static Scanner scanner = new Scanner(System.in);
 	
 	public void showCourseInfo(Course course) {
