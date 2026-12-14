@@ -86,7 +86,7 @@ public class CourseService {
 		logger.info("Entering retriveCourseStudents method");
 		CourseValidation.validateCourseCode(courseCode);
 		logger.debug("Course code validated successfully: {}", courseCode);
-		List<Student> students = courseDAO.retriveCourseStudents(courseCode);
+		List<Student> students = courseDAO.getStudentsByCourse(courseCode);
 		logger.info("Exiting retriveCourseStudents method");
 		return students;
 	}

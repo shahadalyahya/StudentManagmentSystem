@@ -2,9 +2,12 @@ package com.studentmanagementsystem.model;
 
 import java.util.Objects;
 
+/**
+ * A course identified by its unique course code.
+ */
 public class Course {
 
-	private String courseCode;
+	private final String courseCode;
 	private String courseName;
 
 	public Course(String courseCode, String courseName) {
@@ -16,10 +19,6 @@ public class Course {
 		return courseCode;
 	}
 
-	public void setCourseCode(String courseCode) {
-		this.courseCode = courseCode;
-	}
-
 	public String getCourseName() {
 		return courseName;
 	}
@@ -28,6 +27,9 @@ public class Course {
 		this.courseName = courseName;
 	}
 
+	/**
+	 * Two courses are equal when they have the same course code.
+	 */
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj) {
