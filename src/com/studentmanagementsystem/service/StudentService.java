@@ -10,59 +10,76 @@ import com.studentmanagementsystem.constants.ValidationConstants;
 import com.studentmanagementsystem.dao.StudentDAO;
 import com.studentmanagementsystem.dao.impl.FileStudentDAOImpl;
 import com.studentmanagementsystem.dao.impl.StudentDBDAOImpl;
+import com.studentmanagementsystem.exception.ValidationException;
 import com.studentmanagementsystem.model.Course;
 import com.studentmanagementsystem.model.Student;
 import com.studentmanagementsystem.validation.StudentValidation;
 
+/**
+ * Business logic for students: validates the input, then calls the DAO.
+ * If the database fails while adding a student, the student is saved in the
+ * backup file.
+ */
 public class StudentService {
 
-	private StudentDAO studentDAO = new StudentDBDAOImpl();
-	private StudentDAO fileStudentDAO = new FileStudentDAOImpl();
 	private static final Logger logger = LogManager.getLogger(StudentService.class);
+
+	private final StudentDAO studentDAO = new StudentDBDAOImpl();
+	// Backup storage used when the database is not available (students only)
+	private final StudentDAO fileStudentDAO = new FileStudentDAOImpl();
 
 	/**
 	 * Validates student information and adds the student if all data is valid and
-	 * the national ID is unique
+	 * the national ID is unique. If the database fails, the student is saved in
+	 * the backup file instead.
 	 *
 	 * @param student the student to be added
 	 */
-	public void addStudent(Student student) throws Exception {
+	public void addStudent(Student student) {
 
 		StudentValidation.getValidNationalId(student.getNationalId());
 		StudentValidation.getValidName(student.getName());
 		StudentValidation.getValidAge(student.getAge());
 		StudentValidation.getValidGrade(student.getGrade());
-		try {
-			logger.info("Checking student existence in database: {}", student.getNationalId());
-			if (studentDAO.findStudentByNationalId(student.getNationalId()) != null) {
-				throw new IllegalArgumentException(ErrorMessage.DATA_ALREADY_EXISTS);
-			}
-			logger.info("Student not found. Attempting to save in database.");
-			studentDAO.addStudent(student);
-			logger.info("Student saved successfully in database: {}", student.getNationalId());
 
-		} catch (IllegalArgumentException e) {
+		try {
+			if (studentDAO.findStudentByNationalId(student.getNationalId()) != null) {
+				throw new ValidationException(ErrorMessage.DATA_ALREADY_EXISTS);
+			}
+			studentDAO.addStudent(student);
+
+		} catch (ValidationException e) {
 			throw e;
 
-		} catch (Exception e) {
-			logger.warn("Database operation failed for student: {}", student.getNationalId(), e);
-			logger.warn("Switching to file storage as fallback");
+		} catch (RuntimeException e) {
+			logger.warn("Database is not available. Saving student {} to the backup file", student.getNationalId());
 			fileStudentDAO.addStudent(student);
-			logger.info("Student saved successfully in file: {}", student.getNationalId());
-
 		}
 	}
 
-	public List<Student> getAllStudents() throws Exception {
+	/**
+	 * Retrieves all students.
+	 */
+	public List<Student> getAllStudents() {
 		return studentDAO.getAllStudents();
 	}
 
-	public Student findStudentByNationalId(String nationalId) throws Exception {
+	/**
+	 * Finds a student using their national ID.
+	 *
+	 * @return the student, or null if not found
+	 */
+	public Student findStudentByNationalId(String nationalId) {
 		StudentValidation.getValidNationalId(nationalId);
 		return studentDAO.findStudentByNationalId(nationalId);
 	}
 
-	public boolean updateStudent(String nationalId, String name, int age, double grade) throws Exception {
+	/**
+	 * Validates the new data and updates the student's name, age and grade.
+	 *
+	 * @return true if updated, false if the student is not found
+	 */
+	public boolean updateStudent(String nationalId, String name, int age, double grade) {
 
 		StudentValidation.getValidNationalId(nationalId);
 		StudentValidation.getValidName(name);
@@ -82,24 +99,36 @@ public class StudentService {
 		return studentDAO.updateStudent(nationalId, student);
 	}
 
-	public boolean deleteStudent(String nationalId) throws Exception {
+	/**
+	 * Deletes a student using their national ID.
+	 *
+	 * @return true if deleted, false if not found
+	 */
+	public boolean deleteStudent(String nationalId) {
+		StudentValidation.getValidNationalId(nationalId);
 		return studentDAO.deleteStudent(nationalId);
 	}
+
+	// TODO: add registerCourse and unregisterCourse after adding them to StudentDAO
 
 	/**
 	 * Retrieves all courses registered by a student
 	 */
-	public List<Course> getStudentCourses(String nationalId) throws Exception {
-
+	public List<Course> getStudentCourses(String nationalId) {
 		StudentValidation.getValidNationalId(nationalId);
-
 		return studentDAO.getCoursesByStudent(nationalId);
 	}
 
+	/**
+	 * Returns "Passed" if the grade reaches the pass grade, otherwise "Failed".
+	 */
 	public String studentStatus(double grade) {
 		return grade >= ValidationConstants.PASS_GRADE ? "Passed" : "Failed";
 	}
 
+	/**
+	 * Returns the grade level (Excellent, Very Good, Good, Pass or Fail).
+	 */
 	public String getGradeLevel(double grade) {
 
 		if (grade >= ValidationConstants.EXCELLENT_GRADE) {

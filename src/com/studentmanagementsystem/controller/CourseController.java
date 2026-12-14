@@ -1,11 +1,11 @@
 package com.studentmanagementsystem.controller;
 
-import java.sql.SQLException;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
 import com.studentmanagementsystem.constants.Messages.ErrorMessage;
+import com.studentmanagementsystem.exception.DataAccessException;
 import com.studentmanagementsystem.model.Course;
 import com.studentmanagementsystem.model.Student;
 import com.studentmanagementsystem.service.CourseService;
@@ -44,7 +44,7 @@ public class CourseController {
 			courseService.addCourse(course);
 			logger.info("Course added successfully. Course code: {}", courseCode);
 			System.out.println("\nCourse added successfully!");
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while adding course", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {
@@ -69,7 +69,7 @@ public class CourseController {
 				logger.warn("Course not found. Course code: {}", courseCode);
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while searching for course", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {
@@ -95,7 +95,7 @@ public class CourseController {
 			for (Course course : courses) {
 				showCourseInfo(course);
 			}
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while retrieving courses", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {
@@ -117,7 +117,7 @@ public class CourseController {
 			courseService.updateCourse(courseCode, courseName);
 			logger.info("Course updated successfully. Course code: {}", courseCode);
 			System.out.println("\nCourse updated successfully!");
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while updating course", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {
@@ -140,7 +140,7 @@ public class CourseController {
 			courseService.deleteCourse(courseCode);
 			logger.info("Course deleted successfully. Course code: {}", courseCode);
 			System.out.println("\nCourse deleted successfully!");
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while deleting course", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {
@@ -158,7 +158,7 @@ public class CourseController {
 		logger.debug("Entering retriveCourseStudents method");
 		try {
 			String courseCode = CourseInputHandler.readCourseCode();
-			List<Student> students =courseService.retriveCourseStudents(courseCode);
+			List<Student> students =courseService.getStudentsByCourse(courseCode);
 			if (students.isEmpty()) {
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 				return ; 
@@ -166,7 +166,7 @@ public class CourseController {
 			for(Student student : students) {showStudentsInfo(student);};
 			logger.info("retrive Course Students done successfully. Course code: {}", courseCode);
 			System.out.println("\netrive Course Students done successfully");
-		}catch(SQLException e) {
+		}catch (DataAccessException e) {
 			logger.error("Database error while retriving students", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		}catch(RuntimeException e) {

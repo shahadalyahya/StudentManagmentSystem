@@ -1,6 +1,5 @@
 package com.studentmanagementsystem.controller;
 
-import java.sql.SQLException;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
@@ -9,6 +8,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.studentmanagementsystem.constants.Messages.ErrorMessage;
+import com.studentmanagementsystem.exception.DataAccessException;
 import com.studentmanagementsystem.model.Course;
 import com.studentmanagementsystem.model.Student;
 import com.studentmanagementsystem.service.StudentService;
@@ -29,7 +29,7 @@ public class StudentController {
 			Student student = new Student(id, name, age, grade);
 			studentService.addStudent(student);
 			System.out.println("Student added successfully!");
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while adding student", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {
@@ -53,7 +53,7 @@ public class StudentController {
 				System.out.println("-------------------------");
 			}
 			logger.info("Displayed {} students from database", students.size());
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while retrieving students data", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {
@@ -76,7 +76,7 @@ public class StudentController {
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 				logger.warn("Student not found in database: {}", id);
 			}
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while finding students", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {
@@ -103,7 +103,7 @@ public class StudentController {
 				logger.warn("Student not found for database update: {}", id);
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while updating student", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {
@@ -126,7 +126,7 @@ public class StudentController {
 				logger.warn("Student not found for database deletion: {}", id);
 				System.out.println(ErrorMessage.DATA_NOT_FOUND);
 			}
-		} catch (SQLException e) {
+		} catch (DataAccessException e) {
 			logger.error("Database error while deleting students", e);
 			System.out.println(ErrorMessage.DATABASE_ERROR);
 		} catch (RuntimeException e) {

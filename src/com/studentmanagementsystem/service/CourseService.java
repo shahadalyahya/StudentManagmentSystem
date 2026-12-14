@@ -9,31 +9,46 @@ import org.apache.logging.log4j.Logger;
 import com.studentmanagementsystem.constants.Messages.ErrorMessage;
 import com.studentmanagementsystem.dao.CourseDAO;
 import com.studentmanagementsystem.dao.impl.CourseDBDAOImpl;
+import com.studentmanagementsystem.exception.ValidationException;
 import com.studentmanagementsystem.model.Course;
 import com.studentmanagementsystem.model.Student;
 import com.studentmanagementsystem.validation.CourseValidation;
 
+/**
+ * Business logic for courses: validates the input, then calls the DAO.
+ */
 public class CourseService {
 
 	private static final Logger logger = LogManager.getLogger(CourseService.class);
-	private CourseDAO courseDAO = new CourseDBDAOImpl();
+	private final CourseDAO courseDAO = new CourseDBDAOImpl();
 
+	public CourseService() {
+		logger.info("CourseService initialized successfully");
+	}
 
-	public void addCourse(Course course) throws Exception{
+	/**
+	 * Validates the course and adds it if the course code is not used.
+	 *
+	 * @throws ValidationException if the data is invalid or the code already exists
+	 */
+	public void addCourse(Course course) {
 
 		logger.debug("Starting course addition");
 		CourseValidation.validateCourse(course);
 
 		if (courseDAO.findCourseByCode(course.getCourseCode()) != null) {
 			logger.warn("Cannot add course. Course already exists: {}", course.getCourseCode());
-			throw new IllegalArgumentException(ErrorMessage.DATA_ALREADY_EXISTS);
+			throw new ValidationException(ErrorMessage.DATA_ALREADY_EXISTS);
 		}
 
 		courseDAO.addCourse(course);
 		logger.info("Course added successfully: {}", course.getCourseCode());
 	}
 
-	public List<Course> getAllCourses() throws Exception{
+	/**
+	 * Retrieves all courses.
+	 */
+	public List<Course> getAllCourses() {
 
 		logger.debug("Retrieving all courses.");
 		List<Course> courses = courseDAO.getAllCourses();
@@ -47,7 +62,7 @@ public class CourseService {
 	 * @param courseCode the unique code of the course
 	 * @return the matching course, or null if not found
 	 */
-	public Course findCourseByCode(String courseCode) throws Exception{
+	public Course findCourseByCode(String courseCode) {
 
 		CourseValidation.validateCourseCode(courseCode);
 		logger.debug("Searching for course: {}", courseCode);
@@ -63,31 +78,33 @@ public class CourseService {
 		return course;
 	}
 
-	public void updateCourse(String courseCode, String name) throws Exception{
+	/**
+	 * Updates the name of a course
+	 *
+	 * @return true if the course was updated, false if not found
+	 */
+	public boolean updateCourse(String courseCode, String name) {
 
-		logger.info("Entering updateCourse method");
-		CourseValidation.validateCourseCode(courseCode);
-		logger.debug("Course code validated successfully: {}", courseCode);
-		courseDAO.updateCourse(courseCode, name);
-		logger.info("Exiting updateCourse method");
+		CourseValidation.validateCourse(new Course(courseCode, name));
+		return courseDAO.updateCourse(courseCode, name);
 	}
 
-	public void deleteCourse(String courseCode) throws Exception{
+	/**
+	 * Deletes a course using its code
+	 *
+	 * @return true if the course was deleted, false if not found
+	 */
+	public boolean deleteCourse(String courseCode) {
 
-		logger.info("Entering deleteCourse method");
 		CourseValidation.validateCourseCode(courseCode);
-		logger.debug("Course code validated successfully: {}", courseCode);
-		courseDAO.deleteCourse(courseCode);
-		logger.info("Exiting deleteCourse method");
+		return courseDAO.deleteCourse(courseCode);
 	}
-	
-	
-	public List<Student> retriveCourseStudents(String courseCode)throws Exception{
-		logger.info("Entering retriveCourseStudents method");
+
+	/**
+	 * Retrieves all students registered in a course
+	 */
+	public List<Student> getStudentsByCourse(String courseCode) {
 		CourseValidation.validateCourseCode(courseCode);
-		logger.debug("Course code validated successfully: {}", courseCode);
-		List<Student> students = courseDAO.getStudentsByCourse(courseCode);
-		logger.info("Exiting retriveCourseStudents method");
-		return students;
+		return courseDAO.getStudentsByCourse(courseCode);
 	}
 }
