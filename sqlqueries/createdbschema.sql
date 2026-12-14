@@ -1,7 +1,7 @@
-create database StudentManagmentDB;
+create database StudentManagementDB;
 Go
 
-use StudentManagmentDB;
+use StudentManagementDB;
 Go
 
 CREATE TABLE Students (    
