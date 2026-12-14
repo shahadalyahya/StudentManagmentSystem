@@ -49,7 +49,7 @@ public class Main {
 					break;
 				case 2:
 					logger.info("Opening Course Management menu");
-					courseController.showCourseMenu();
+					courseController.showMenu();
 					break;
 				case 0:
 					running = false;

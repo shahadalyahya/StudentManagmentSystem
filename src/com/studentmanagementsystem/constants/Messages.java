@@ -81,6 +81,13 @@ public final class Messages {
 		public static final String STUDENT_DELETED = "Student deleted successfully!";
 
 		public static final String DELETE_CANCELLED = "Delete operation cancelled";
+
+		// Course Messages
+		public static final String COURSE_ADDED = "Course added successfully!";
+
+		public static final String COURSE_UPDATED = "Course updated successfully!";
+
+		public static final String COURSE_DELETED = "Course deleted successfully!";
 	}
 
 	/**
@@ -103,5 +110,10 @@ public final class Messages {
 		public static final String STUDENT_AGE = "Enter student age: ";
 
 		public static final String STUDENT_GRADE = "Enter student grade: ";
+
+		// Course Prompts
+		public static final String COURSE_CODE = "Enter Course Code: ";
+
+		public static final String COURSE_NAME = "Enter Course Name: ";
 	}
 }
