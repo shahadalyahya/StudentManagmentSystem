@@ -6,7 +6,7 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import com.studentmanagementsystem.constants.ErrorMessage;
+import com.studentmanagementsystem.constants.Messages.ErrorMessage;
 import com.studentmanagementsystem.constants.db.Tables.Students;
 import com.studentmanagementsystem.dao.CourseDAO;
 import com.studentmanagementsystem.model.Course;

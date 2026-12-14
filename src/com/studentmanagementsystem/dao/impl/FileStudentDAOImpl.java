@@ -12,7 +12,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.studentmanagementsystem.constants.ErrorMessage;
+import com.studentmanagementsystem.constants.Messages.ErrorMessage;
 import com.studentmanagementsystem.config.ConfigLoader;
 import com.studentmanagementsystem.dao.StudentDAO;
 import com.studentmanagementsystem.model.Student;

@@ -5,7 +5,7 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
-import com.studentmanagementsystem.constants.ErrorMessage;
+import com.studentmanagementsystem.constants.Messages.ErrorMessage;
 import com.studentmanagementsystem.model.Course;
 import com.studentmanagementsystem.model.Student;
 import com.studentmanagementsystem.service.CourseService;

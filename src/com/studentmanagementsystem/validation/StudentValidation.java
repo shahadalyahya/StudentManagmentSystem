@@ -1,6 +1,6 @@
 package com.studentmanagementsystem.validation;
 
-import com.studentmanagementsystem.constants.ErrorMessage;
+import com.studentmanagementsystem.constants.Messages.ErrorMessage;
 import com.studentmanagementsystem.exception.StudentValidationException;
 
 public class StudentValidation {

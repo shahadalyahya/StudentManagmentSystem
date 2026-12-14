@@ -5,7 +5,7 @@ import java.util.Properties;
 import java.io.InputStream;
 import java.io.IOException;
 
-import com.studentmanagementsystem.constants.ErrorMessage;
+import com.studentmanagementsystem.constants.Messages.ErrorMessage;
 
 public class ConfigLoader {
 

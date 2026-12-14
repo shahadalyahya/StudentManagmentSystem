@@ -9,7 +9,7 @@ import java.util.List;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
-import com.studentmanagementsystem.constants.ErrorMessage;
+import com.studentmanagementsystem.constants.Messages.ErrorMessage;
 import com.studentmanagementsystem.constants.db.Tables;
 import com.studentmanagementsystem.constants.db.Tables.Students;
 import com.studentmanagementsystem.dao.CourseDAO;
