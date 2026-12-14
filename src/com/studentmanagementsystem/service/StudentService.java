@@ -6,6 +6,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.studentmanagementsystem.constants.Messages.ErrorMessage;
+import com.studentmanagementsystem.constants.ValidationConstants;
 import com.studentmanagementsystem.dao.StudentDAO;
 import com.studentmanagementsystem.dao.impl.FileStudentDAOImpl;
 import com.studentmanagementsystem.dao.impl.StudentDBDAOImpl;
@@ -95,18 +96,18 @@ public class StudentService {
 	}
 
 	public String studentStatus(double grade) {
-		return grade >= 60 ? "Passed" : "Failed";
+		return grade >= ValidationConstants.PASS_GRADE ? "Passed" : "Failed";
 	}
 
 	public String getGradeLevel(double grade) {
 
-		if (grade >= 90) {
+		if (grade >= ValidationConstants.EXCELLENT_GRADE) {
 			return "Excellent";
-		} else if (grade >= 80) {
+		} else if (grade >= ValidationConstants.VERY_GOOD_GRADE) {
 			return "Very Good";
-		} else if (grade >= 70) {
+		} else if (grade >= ValidationConstants.GOOD_GRADE) {
 			return "Good";
-		} else if (grade >= 60) {
+		} else if (grade >= ValidationConstants.PASS_GRADE) {
 			return "Pass";
 		} else {
 			return "Fail";
