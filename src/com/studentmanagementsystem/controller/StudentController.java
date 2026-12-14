@@ -149,14 +149,7 @@ public class StudentController {
 					.append("\nName: ").append(student.getName()).append("\nAge: ").append(student.getAge())
 					.append("\nGrade: ").append(student.getGrade()).append("\nGrade Level: ")
 					.append(studentService.getGradeLevel(student.getGrade())).append("\nStatus: ")
-					.append(studentService.studentStatus(student.getGrade())).append("\nCourses: ");
-			if (student.getCourses().isEmpty()) {
-				info.append("No courses registered");
-			} else {
-				for (Course course : student.getCourses()) {
-					info.append("\n- ").append(course.getCourseCode()).append(" : ").append(course.getCourseName());
-				}
-			}
+					.append(studentService.studentStatus(student.getGrade()));
 			return info.toString();
 		} catch (Exception e) {
 			logger.error("Unexpected error while displaying student information", e);

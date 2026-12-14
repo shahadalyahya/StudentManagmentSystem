@@ -17,7 +17,7 @@ public final class Messages {
 		}
 
 		// File Errors
-		public static final String FILE_ERROR = " Unable to read or write the data file";
+		public static final String FILE_ERROR = "Unable to read or write the students file";
 
 		// Database Errors
 		public static final String DATABASE_ERROR = "Database operation failed";

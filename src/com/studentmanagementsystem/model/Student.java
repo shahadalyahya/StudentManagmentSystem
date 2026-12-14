@@ -1,16 +1,16 @@
 package com.studentmanagementsystem.model;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
+/**
+ * A student identified by their unique national ID.
+ */
 public class Student {
 
 	private String name;
 	private int age;
 	private double grade;
 	private final String nationalId;
-	private List<Course> courses = new ArrayList<>();
 
 	public Student(String nationalId, String name, int age, double grade) {
 		this.name = name;
@@ -47,14 +47,9 @@ public class Student {
 		return nationalId;
 	}
 
-	public List<Course> getCourses() {
-		return courses;
-	}
-
-	public void setCourses(List<Course> courses) {
-		this.courses = courses;
-	}
-
+	/**
+	 * Two students are equal when they have the same national ID.
+	 */
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj) {

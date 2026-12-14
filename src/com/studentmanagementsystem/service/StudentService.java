@@ -93,7 +93,7 @@ public class StudentService {
 
 		StudentValidation.getValidNationalId(nationalId);
 
-		return studentDAO.getStudentCourses(nationalId);
+		return studentDAO.getCoursesByStudent(nationalId);
 	}
 
 	public String studentStatus(double grade) {

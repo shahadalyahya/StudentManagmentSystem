@@ -1,194 +1,202 @@
 package com.studentmanagementsystem.dao.impl;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-
-import com.studentmanagementsystem.constants.Messages.ErrorMessage;
-import com.studentmanagementsystem.config.ConfigLoader;
-import com.studentmanagementsystem.constants.ConfigKeys;
-import com.studentmanagementsystem.dao.StudentDAO;
-import com.studentmanagementsystem.model.Student;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.studentmanagementsystem.config.ConfigLoader;
+import com.studentmanagementsystem.constants.ConfigKeys;
+import com.studentmanagementsystem.constants.Messages.ErrorMessage;
+import com.studentmanagementsystem.dao.StudentDAO;
+import com.studentmanagementsystem.exception.DataAccessException;
+import com.studentmanagementsystem.model.Course;
+import com.studentmanagementsystem.model.Student;
+
+/**
+ * Saves students in a text file, one student per line:
+ * nationalId,name,age,grade
+ *
+ * Course registrations are saved in the database only.
+ */
 public class FileStudentDAOImpl implements StudentDAO {
 
 	private static final Logger logger = LogManager.getLogger(FileStudentDAOImpl.class);
-	private Path filePath;
 
-	public FileStudentDAOImpl() {
-		this.filePath = Paths.get(ConfigLoader.getProperty(ConfigKeys.STUDENT_FILE_PATH));
-	}
+	private static final String SEPARATOR = ",";
+
+	private static final int FIELDS_COUNT = 4;
+
+	private final Path filePath = Paths.get(ConfigLoader.getProperty(ConfigKeys.STUDENT_FILE_PATH));
 
 	@Override
 	public void addStudent(Student student) {
 
-		logger.info("Starting adding Student into file: {}", student.getNationalId());
-		String data = student.getNationalId() + "," + student.getName() + "," + student.getAge() + ","
-				+ student.getGrade();
+		logger.info("Saving student to file: {}", student.getNationalId());
 
-		try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardCharsets.UTF_8,
-				StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
+		try {
+			if (filePath.getParent() != null) {
+				Files.createDirectories(filePath.getParent());
+			}
 
-			writer.write(data);
-			writer.newLine();
+			Files.write(filePath, Collections.singletonList(toLine(student)), StandardCharsets.UTF_8,
+					StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 
 		} catch (IOException e) {
-			logger.error("Failed to save student", e);
-			throw new UncheckedIOException(ErrorMessage.FILE_OPERATION_ERROR, e);
+			logger.error("Failed to save student to file: {}", student.getNationalId(), e);
+			throw new DataAccessException(ErrorMessage.FILE_ERROR, e);
 		}
 
-		logger.info("Student successfully saved to file: {}", student.getNationalId());
+		logger.info("Student saved to file: {}", student.getNationalId());
 	}
 
 	@Override
 	public boolean deleteStudent(String nationalId) {
 
-		logger.info("Starting student deletion. National ID: {}", nationalId);
+		logger.info("Deleting student from file: {}", nationalId);
 
-		if (Files.notExists(filePath)) {
-			logger.warn("Student file does not exist.");
+		List<Student> students = readAllStudents();
+		Student student = findInList(students, nationalId);
+
+		if (student == null) {
+			logger.warn("Student not found in file: {}", nationalId);
 			return false;
 		}
 
-		try {
-			List<String> lines = Files.readAllLines(filePath);
-
-			boolean isDeleted = lines.removeIf(line -> {
-				String[] data = line.split(",");
-				return data.length == 4 && data[0].equals(nationalId);
-			});
-
-			if (!isDeleted) {
-				logger.warn("Student not found. National ID: {}", nationalId);
-				return false;
-			}
-
-			Files.write(filePath, lines, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
-
-			logger.info("Student deleted successfully. National ID: {}", nationalId);
-			return true;
-
-		} catch (IOException e) {
-			logger.error("Failed to delete student. National ID: {}", nationalId, e);
-			throw new UncheckedIOException(ErrorMessage.FILE_OPERATION_ERROR, e);
-		}
+		students.remove(student);
+		writeAllStudents(students);
+		logger.info("Student deleted from file: {}", nationalId);
+		return true;
 	}
 
 	@Override
 	public List<Student> getAllStudents() {
 
-		logger.info("Reading students from file");
-
-		List<Student> students = new ArrayList<>();
-
-		try (BufferedReader reader = Files.newBufferedReader(filePath)) {
-
-			String line;
-
-			while ((line = reader.readLine()) != null) {
-
-				String[] data = line.split(",");
-
-				Student student = new Student(data[0], data[1], Integer.parseInt(data[2]), Double.parseDouble(data[3]));
-
-				students.add(student);
-			}
-
-			logger.info("Successfully retrieved {} students", students.size());
-
-		} catch (IOException e) {
-			logger.error("Failed to read students file.", e);
-		}
-
+		List<Student> students = readAllStudents();
+		logger.info("Retrieved {} students from file", students.size());
 		return students;
 	}
 
 	@Override
-	public boolean updateStudent(String nationalId, Student updatedStudent) {
+	public boolean updateStudent(String nationalId, Student student) {
 
-		logger.info("Starting student update. National ID: {}", nationalId);
+		logger.info("Updating student in file: {}", nationalId);
 
-		List<Student> students = getAllStudents();
-		boolean found = false;
+		List<Student> students = readAllStudents();
+		Student oldStudent = findInList(students, nationalId);
 
-		for (int i = 0; i < students.size(); i++) {
-
-			if (students.get(i).getNationalId().equals(nationalId)) {
-				students.set(i, updatedStudent);
-				found = true;
-				break;
-			}
-		}
-
-		if (!found) {
-			logger.warn("Student not found. National ID: {}", nationalId);
+		if (oldStudent == null) {
+			logger.warn("Student not found in file: {}", nationalId);
 			return false;
 		}
 
-		try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardCharsets.UTF_8,
-				StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
+		students.set(students.indexOf(oldStudent), student);
+		writeAllStudents(students);
 
-			for (Student student : students) {
-
-				String data = student.getNationalId() + "," + student.getName() + "," + student.getAge() + ","
-						+ student.getGrade();
-
-				writer.write(data);
-				writer.newLine();
-			}
-
-		} catch (IOException e) {
-			logger.error("Failed to update student file", e);
-			throw new UncheckedIOException(ErrorMessage.FILE_OPERATION_ERROR, e);
-		}
-
-		logger.info("Student updated successfully. National ID: {}", nationalId);
+		logger.info("Student updated in file: {}", nationalId);
 		return true;
 	}
 
 	@Override
 	public Student findStudentByNationalId(String nationalId) {
 
-		logger.info("Starting student search by ID");
+		logger.debug("Searching for student in file: {}", nationalId);
+		return findInList(readAllStudents(), nationalId);
+	}
+
+	/**
+	 * The file keeps students only, so there are no registered courses here.
+	 */
+	@Override
+	public List<Course> getCoursesByStudent(String nationalId) {
+		logger.debug("Course registrations are not saved in the file: {}", nationalId);
+		return new ArrayList<>();
+	}
+
+	/**
+	 * Reads all students from the file, or returns an empty list if the file does
+	 * not exist yet.
+	 */
+	private List<Student> readAllStudents() {
+
+		List<Student> students = new ArrayList<>();
 
 		if (Files.notExists(filePath)) {
-			logger.debug("Students file does not exist");
-			return null;
+			logger.debug("Students file does not exist yet: {}", filePath);
+			return students;
 		}
 
-		try (BufferedReader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
-
-			String line;
-
-			while ((line = reader.readLine()) != null) {
-
-				String[] data = line.split(",");
-
-				if (data[0].equals(nationalId)) {
-					logger.info("Student found successfully");
-
-					return new Student(data[0], data[1], Integer.parseInt(data[2]), Double.parseDouble(data[3]));
+		try {
+			for (String line : Files.readAllLines(filePath, StandardCharsets.UTF_8)) {
+				if (!line.trim().isEmpty()) {
+					students.add(toStudent(line));
 				}
 			}
-
-		} catch (IOException e) {
-			logger.error("Failed to read students file", e);
-			throw new UncheckedIOException(ErrorMessage.FILE_OPERATION_ERROR, e);
+		} catch (IOException | RuntimeException e) {
+			// RuntimeException covers a broken line in the file (wrong number format)
+			logger.error("Failed to read students file: {}", filePath, e);
+			throw new DataAccessException(ErrorMessage.FILE_ERROR, e);
 		}
 
-		logger.info("Student not found");
+		return students;
+	}
+
+	/**
+	 * Replaces the file content with the given students.
+	 */
+	private void writeAllStudents(List<Student> students) {
+
+		List<String> lines = new ArrayList<>();
+
+		for (Student student : students) {
+			lines.add(toLine(student));
+		}
+
+		try {
+			Files.write(filePath, lines, StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			logger.error("Failed to write students file: {}", filePath, e);
+			throw new DataAccessException(ErrorMessage.FILE_ERROR, e);
+		}
+	}
+
+	private Student findInList(List<Student> students, String nationalId) {
+
+		for (Student student : students) {
+			if (student.getNationalId().equals(nationalId)) {
+				return student;
+			}
+		}
 		return null;
 	}
 
+	/**
+	 * Converts a student to one line of the file.
+	 */
+	private String toLine(Student student) {
+		return student.getNationalId() + SEPARATOR + student.getName() + SEPARATOR + student.getAge() + SEPARATOR
+				+ student.getGrade();
+	}
+
+	/**
+	 * Converts one line of the file to a student.
+	 */
+	private Student toStudent(String line) {
+
+		String[] data = line.split(SEPARATOR);
+
+		if (data.length != FIELDS_COUNT) {
+			throw new IllegalArgumentException("Invalid line in students file: " + line);
+		}
+
+		return new Student(data[0], data[1], Integer.parseInt(data[2]), Double.parseDouble(data[3]));
+	}
 }
