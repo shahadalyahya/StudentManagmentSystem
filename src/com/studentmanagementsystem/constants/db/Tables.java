@@ -1,11 +1,17 @@
 package com.studentmanagementsystem.constants.db;
 
-public class Tables {
+/**
+ * Database table and column names, so the SQL queries do not repeat them as text.
+ */
+public final class Tables {
 
 	private Tables() {
 	}
 
-	public static class Students {
+	/**
+	 * Columns of the Students table.
+	 */
+	public static final class Students {
 
 		private Students() {
 		}
@@ -17,7 +23,10 @@ public class Tables {
 		public static final String GRADE = "grade";
 	}
 
-	public static class Courses {
+	/**
+	 * Columns of the Courses table.
+	 */
+	public static final class Courses {
 
 		private Courses() {
 		}
@@ -26,16 +35,17 @@ public class Tables {
 		public static final String COURSE_CODE = "courseCode";
 		public static final String COURSE_NAME = "courseName";
 	}
-	
 
-	public static class Enrollment {
+	/**
+	 * Columns of the Enrollments table that links students to courses.
+	 */
+	public static final class Enrollments {
 
-	    private Enrollment() {
-	    }
+		private Enrollments() {
+		}
 
-	    public static final String TABLE_NAME = "Enrollments";
-	    public static final String NATIONAL_ID = "nationalId";
-	    public static final String COURSE_CODE = "courseCode";
-
+		public static final String TABLE_NAME = "Enrollments";
+		public static final String NATIONAL_ID = "nationalId";
+		public static final String COURSE_CODE = "courseCode";
 	}
 }

@@ -50,8 +50,8 @@ public class StudentDBDAOImpl implements StudentDAO {
 
 		logger.info("Deleting student with National ID: {}", nationalId);
 
-		String deleteEnrollment = "DELETE FROM " + Tables.Enrollment.TABLE_NAME + " WHERE "
-				+ Tables.Enrollment.NATIONAL_ID + " = ?";
+		String deleteEnrollment = "DELETE FROM " + Tables.Enrollments.TABLE_NAME + " WHERE "
+				+ Tables.Enrollments.NATIONAL_ID + " = ?";
 
 		String deleteStudent = "DELETE FROM " + Tables.Students.TABLE_NAME + " WHERE " + Tables.Students.NATIONAL_ID
 				+ " = ?";
@@ -192,9 +192,9 @@ public class StudentDBDAOImpl implements StudentDAO {
 		List<Course> courses = new ArrayList<>();
 
 		String sql = "SELECT c." + Tables.Courses.COURSE_CODE + ", " + "c." + Tables.Courses.COURSE_NAME + " FROM "
-				+ Tables.Courses.TABLE_NAME + " c" + " INNER JOIN " + Tables.Enrollment.TABLE_NAME + " e" + " ON c."
-				+ Tables.Courses.COURSE_CODE + " = e." + Tables.Enrollment.COURSE_CODE + " WHERE e."
-				+ Tables.Enrollment.NATIONAL_ID + " = ?";
+				+ Tables.Courses.TABLE_NAME + " c" + " INNER JOIN " + Tables.Enrollments.TABLE_NAME + " e" + " ON c."
+				+ Tables.Courses.COURSE_CODE + " = e." + Tables.Enrollments.COURSE_CODE + " WHERE e."
+				+ Tables.Enrollments.NATIONAL_ID + " = ?";
 
 		try (Connection connection = DBConnection.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
