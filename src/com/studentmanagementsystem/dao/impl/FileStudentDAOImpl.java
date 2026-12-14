@@ -14,6 +14,7 @@ import java.util.List;
 
 import com.studentmanagementsystem.constants.Messages.ErrorMessage;
 import com.studentmanagementsystem.config.ConfigLoader;
+import com.studentmanagementsystem.constants.ConfigKeys;
 import com.studentmanagementsystem.dao.StudentDAO;
 import com.studentmanagementsystem.model.Student;
 
@@ -26,7 +27,7 @@ public class FileStudentDAOImpl implements StudentDAO {
 	private Path filePath;
 
 	public FileStudentDAOImpl() {
-		this.filePath = Paths.get(ConfigLoader.getProperty("student.file.path"));
+		this.filePath = Paths.get(ConfigLoader.getProperty(ConfigKeys.STUDENT_FILE_PATH));
 	}
 
 	@Override
