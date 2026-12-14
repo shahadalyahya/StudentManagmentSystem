@@ -64,15 +64,16 @@ public class StudentService {
 
 	public boolean updateStudent(String nationalId, String name, int age, double grade) throws Exception {
 
+		StudentValidation.getValidNationalId(nationalId);
+		StudentValidation.getValidName(name);
+		StudentValidation.getValidAge(age);
+		StudentValidation.getValidGrade(grade);
+
 		Student student = studentDAO.findStudentByNationalId(nationalId);
 
 		if (student == null) {
 			return false;
 		}
-
-		StudentValidation.getValidName(student.getName());
-		StudentValidation.getValidAge(student.getAge());
-		StudentValidation.getValidGrade(student.getGrade());
 
 		student.setName(name);
 		student.setAge(age);
