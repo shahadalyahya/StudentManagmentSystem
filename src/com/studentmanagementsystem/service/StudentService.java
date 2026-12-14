@@ -10,6 +10,7 @@ import com.studentmanagementsystem.constants.ValidationConstants;
 import com.studentmanagementsystem.dao.StudentDAO;
 import com.studentmanagementsystem.dao.impl.FileStudentDAOImpl;
 import com.studentmanagementsystem.dao.impl.StudentDBDAOImpl;
+import com.studentmanagementsystem.exception.DataAccessException;
 import com.studentmanagementsystem.exception.ValidationException;
 import com.studentmanagementsystem.model.Course;
 import com.studentmanagementsystem.model.Student;
@@ -34,8 +35,9 @@ public class StudentService {
 	 * the backup file instead.
 	 *
 	 * @param student the student to be added
+	 * @return true if saved in the database, false if saved in the backup file
 	 */
-	public void addStudent(Student student) {
+	public boolean addStudent(Student student) {
 
 		StudentValidation.getValidNationalId(student.getNationalId());
 		StudentValidation.getValidName(student.getName());
@@ -43,18 +45,28 @@ public class StudentService {
 		StudentValidation.getValidGrade(student.getGrade());
 
 		try {
-			if (studentDAO.findStudentByNationalId(student.getNationalId()) != null) {
-				throw new ValidationException(ErrorMessage.DATA_ALREADY_EXISTS);
-			}
-			studentDAO.addStudent(student);
-
-		} catch (ValidationException e) {
-			throw e;
-
-		} catch (RuntimeException e) {
+			addIfNotExists(studentDAO, student);
+			return true;
+		} catch (DataAccessException e) {
+			// The DAO already logged the database error
 			logger.warn("Database is not available. Saving student {} to the backup file", student.getNationalId());
-			fileStudentDAO.addStudent(student);
+			// TODO: move the students in the backup file to the database when it works again
+			addIfNotExists(fileStudentDAO, student);
+			return false;
 		}
+	}
+
+	/**
+	 * Adds the student to the given storage, or throws ValidationException if the
+	 * national ID already exists there.
+	 */
+	private void addIfNotExists(StudentDAO dao, Student student) {
+
+		if (dao.findStudentByNationalId(student.getNationalId()) != null) {
+			throw new ValidationException(ErrorMessage.DATA_ALREADY_EXISTS);
+		}
+
+		dao.addStudent(student);
 	}
 
 	/**
