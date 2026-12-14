@@ -54,5 +54,10 @@ public final class Messages {
 		public static final String INVALID_AGE = "Age must be greater than zero";
 
 		public static final String INVALID_GRADE = "Grade must be between 0 and 100";
+
+		// Course Validation Errors
+		public static final String COURSE_CODE_REQUIRED = "Course code is required";
+
+		public static final String COURSE_NAME_REQUIRED = "Course name is required";
 	}
 }
