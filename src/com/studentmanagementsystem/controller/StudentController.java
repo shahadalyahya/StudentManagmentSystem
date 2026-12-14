@@ -1,245 +1,225 @@
 package com.studentmanagementsystem.controller;
 
-import java.util.InputMismatchException;
 import java.util.List;
-import java.util.Scanner;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.studentmanagementsystem.constants.Messages.ErrorMessage;
+import com.studentmanagementsystem.constants.Messages.Prompt;
+import com.studentmanagementsystem.constants.Messages.SuccessMessage;
 import com.studentmanagementsystem.exception.DataAccessException;
+import com.studentmanagementsystem.exception.ValidationException;
 import com.studentmanagementsystem.model.Course;
 import com.studentmanagementsystem.model.Student;
 import com.studentmanagementsystem.service.StudentService;
-import com.studentmanagementsystem.util.StudentInputHandler;
+import com.studentmanagementsystem.util.ConsoleInput;
+import com.studentmanagementsystem.validation.StudentValidation;
 
+/**
+ * Handles the student menu: reads the user choices, calls the service and shows
+ * the results.
+ */
 public class StudentController {
 
-	private static Scanner scanner = new Scanner(System.in);
-	private static final StudentService studentService = new StudentService();
 	private static final Logger logger = LogManager.getLogger(StudentController.class);
 
-	private static void addStudent() {
-		try {
-			String id = StudentInputHandler.readNationalId();
-			String name = StudentInputHandler.readName();
-			int age = StudentInputHandler.readAge();
-			double grade = StudentInputHandler.readGrade();
-			Student student = new Student(id, name, age, grade);
-			studentService.addStudent(student);
-			System.out.println("Student added successfully!");
-		} catch (DataAccessException e) {
-			logger.error("Database error while adding student", e);
-			System.out.println(ErrorMessage.DATABASE_ERROR);
-		} catch (RuntimeException e) {
-			logger.warn("Failed to add students: {}", e.getMessage());
-		    System.out.println("Error: " + e.getMessage());
-		} catch (Exception e) {
-			logger.error("Unexpected error while adding students", e);
-			System.out.println("An unexpected error occurred while adding students");
-		}
-	}
-
-	private static void showStudent() {
-		try {
-			List<Student> students = studentService.getAllStudents();
-			if (students.isEmpty()) {
-				System.out.println(ErrorMessage.DATA_NOT_FOUND);
-				return;
-			}
-			for (Student student : students) {
-				System.out.println(showStudentInfo(student));
-				System.out.println("-------------------------");
-			}
-			logger.info("Displayed {} students from database", students.size());
-		} catch (DataAccessException e) {
-			logger.error("Database error while retrieving students data", e);
-			System.out.println(ErrorMessage.DATABASE_ERROR);
-		} catch (RuntimeException e) {
-			logger.warn("Failed to retrieve students: {}", e.getMessage());
-			System.out.println("Error: " + e.getMessage());
-		} catch (Exception e) {
-			logger.error("Unexpected error while retrieving students data", e);
-			System.out.println("An unexpected error occurred while retrieving students data");
-		}
-	}
-
-	private static void findStudent() {
-		try {
-			String id = StudentInputHandler.readNationalId();
-			Student student = studentService.findStudentByNationalId(id);
-			if (student != null) {
-				System.out.println(showStudentInfo(student));
-				logger.info("Student found in database: {}", id);
-			} else {
-				System.out.println(ErrorMessage.DATA_NOT_FOUND);
-				logger.warn("Student not found in database: {}", id);
-			}
-		} catch (DataAccessException e) {
-			logger.error("Database error while finding students", e);
-			System.out.println(ErrorMessage.DATABASE_ERROR);
-		} catch (RuntimeException e) {
-			logger.warn("Failed to finding student: {}", e.getMessage());
-			System.out.println("Error: " + e.getMessage());
-		} catch (Exception e) {
-			logger.error("Unexpected error while finding student", e);
-			System.out.println("An unexpected error occurred while finding student");
-		}
-	}
-
-	private static void updateStudent() {
-		try {
-			String id = StudentInputHandler.readNationalId();
-			String name = StudentInputHandler.readName();
-			int age = StudentInputHandler.readAge();
-			double grade = StudentInputHandler.readGrade();
-			scanner.nextLine();
-			boolean updated = studentService.updateStudent(id, name, age, grade);
-			if (updated) {
-				logger.info("Student updated in database: {}", id);
-				System.out.println("Student updated successfully!");
-			} else {
-				logger.warn("Student not found for database update: {}", id);
-				System.out.println(ErrorMessage.DATA_NOT_FOUND);
-			}
-		} catch (DataAccessException e) {
-			logger.error("Database error while updating student", e);
-			System.out.println(ErrorMessage.DATABASE_ERROR);
-		} catch (RuntimeException e) {
-			logger.warn("Failed to update students: {}", e.getMessage());
-			System.out.println(ErrorMessage.DATABASE_ERROR);
-		} catch (Exception e) {
-			logger.error("Unexpected error while updating students", e);
-			System.out.println("An unexpected error occurred while updating students");
-		}
-	}
-
-	private static void deleteStudent() {
-		try {
-			String id = StudentInputHandler.readNationalId();
-			boolean deleted = studentService.deleteStudent(id);
-			if (deleted) {
-				logger.info("Student deleted from database: {}", id);
-				System.out.println("Student deleted successfully!");
-			} else {
-				logger.warn("Student not found for database deletion: {}", id);
-				System.out.println(ErrorMessage.DATA_NOT_FOUND);
-			}
-		} catch (DataAccessException e) {
-			logger.error("Database error while deleting students", e);
-			System.out.println(ErrorMessage.DATABASE_ERROR);
-		} catch (RuntimeException e) {
-			logger.warn("Failed to deleting students: {}", e.getMessage());
-			System.out.println("Error: " + e.getMessage());
-		} catch (Exception e) {
-			logger.error("Unexpected error while deleting students", e);
-			System.out.println("An unexpected error occurred while deleting students");
-		}
-	}
+	private final StudentService studentService = new StudentService();
 
 	/**
-	 * Displays student information including grade level, status, and registered
-	 * courses
+	 * Shows the student menu until the user chooses to go back. Errors of each
+	 * operation are handled here, so the menu keeps running.
 	 */
-	private static String showStudentInfo(Student student) {
-		try {
-			StringBuilder info = new StringBuilder();
-			info.append("Student information: \n").append("National ID: ").append(student.getNationalId())
-					.append("\nName: ").append(student.getName()).append("\nAge: ").append(student.getAge())
-					.append("\nGrade: ").append(student.getGrade()).append("\nGrade Level: ")
-					.append(studentService.getGradeLevel(student.getGrade())).append("\nStatus: ")
-					.append(studentService.studentStatus(student.getGrade()));
-			return info.toString();
-		} catch (Exception e) {
-			logger.error("Unexpected error while displaying student information", e);
-			return ErrorMessage.UNEXPECTED_ERROR;
-		}
-	}
-
-	/**
-	 * Displays all registered courses for a student
-	 */
-	private static void showStudentCourses() {
-		try {
-			String nationalId = StudentInputHandler.readNationalId();
-			Student student = studentService.findStudentByNationalId(nationalId);
-			if (student == null) {
-				System.out.println(ErrorMessage.DATA_NOT_FOUND);
-				return;
-			}
-			List<Course> courses = studentService.getStudentCourses(nationalId);
-			System.out.println("\nCourses registered by " + student.getName());
-			if (courses.isEmpty()) {
-				System.out.println(ErrorMessage.DATA_NOT_FOUND);
-				return;
-			}
-			for (Course course : courses) {
-				System.out.println("----------------------------");
-				System.out.println("Course Code : " + course.getCourseCode());
-				System.out.println("Course Name : " + course.getCourseName());
-				System.out.println("----------------------------");
-			}
-		} catch (IllegalArgumentException e) {
-			System.out.println(e.getMessage());
-		} catch (Exception e) {
-			logger.error("Unexpected error while showing student courses", e);
-			System.out.println(ErrorMessage.UNEXPECTED_ERROR);
-		}
-	}
-
-	public void showStudentMenu() {
-		int option = 0;
+	public void showMenu() {
+		int option;
 		logger.info("Student Management menu opened");
 		do {
-			showMenu();
+			printMenu();
+			option = ConsoleInput.readInt(Prompt.MENU_CHOICE);
+			logger.debug("Student menu option selected: {}", option);
 			try {
-				option = scanner.nextInt();
-				scanner.nextLine();
-				logger.debug("Student menu option selected: {}", option);
-				switch (option) {
-				case 1:
-					logger.info("User selected Add Student");
-					addStudent();
-					break;
-				case 2:
-					logger.info("User selected View All Students");
-					showStudent();
-					break;
-				case 3:
-					logger.info("User selected Search Student");
-					findStudent();
-					break;
-				case 4:
-					logger.info("User selected Update Student");
-					updateStudent();
-					break;
-				case 5:
-					logger.info("User selected Delete Student");
-					deleteStudent();
-					break;
-				case 6:
-					logger.info("User selected View Student Courses");
-					showStudentCourses();
-					break;
-				case 0:
-					logger.info("User returned to Main Menu from Student Management");
-					System.out.println("\nReturning to Main Menu...");
-					break;
-				default:
-					logger.warn("Invalid Student menu option: {}", option);
-					System.out.println(ErrorMessage.INVALID_INPUT);
-				}
-			} catch (InputMismatchException e) {
-				logger.warn("Invalid input in Student Management menu");
-				scanner.nextLine();
-				option = -1;
-				System.out.println(ErrorMessage.INVALID_INPUT);
+				handleOption(option);
+			} catch (ValidationException e) {
+				logger.warn("Student operation rejected: {}", e.getMessage());
+				System.out.println(e.getMessage());
+			} catch (DataAccessException e) {
+				// Already logged in the DAO layer
+				System.out.println(e.getMessage());
+			} catch (RuntimeException e) {
+				logger.error("Unexpected error in student menu", e);
+				System.out.println(ErrorMessage.UNEXPECTED_ERROR);
 			}
 		} while (option != 0);
 	}
 
-	private static void showMenu() {
+	/**
+	 * Runs the operation of the selected menu option.
+	 */
+	private void handleOption(int option) {
+		switch (option) {
+		case 1:
+			addStudent();
+			break;
+		case 2:
+			showAllStudents();
+			break;
+		case 3:
+			findStudent();
+			break;
+		case 4:
+			updateStudent();
+			break;
+		case 5:
+			deleteStudent();
+			break;
+		case 6:
+			showStudentCourses();
+			break;
+		case 0:
+			System.out.println("\nReturning to Main Menu...");
+			break;
+		default:
+			logger.warn("Invalid Student menu option: {}", option);
+			System.out.println(ErrorMessage.INVALID_INPUT);
+		}
+	}
+
+	private void addStudent() {
+		String nationalId = readValidNationalId();
+		String name = ConsoleInput.readText(Prompt.STUDENT_NAME);
+		int age = ConsoleInput.readInt(Prompt.STUDENT_AGE);
+		double grade = ConsoleInput.readDouble(Prompt.STUDENT_GRADE);
+
+		if (studentService.addStudent(new Student(nationalId, name, age, grade))) {
+			System.out.println(SuccessMessage.STUDENT_ADDED);
+		} else {
+			System.out.println(SuccessMessage.STUDENT_SAVED_TO_FILE);
+		}
+	}
+
+	private void showAllStudents() {
+		List<Student> students = studentService.getAllStudents();
+
+		if (students.isEmpty()) {
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
+			return;
+		}
+
+		System.out.println("\n--- Student List ---");
+		printStudents(students);
+	}
+
+	private void findStudent() {
+		Student student = studentService.findStudentByNationalId(readValidNationalId());
+
+		if (student == null) {
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
+			return;
+		}
+
+		System.out.println(formatStudent(student));
+	}
+
+	private void updateStudent() {
+		String nationalId = readValidNationalId();
+
+		if (studentService.findStudentByNationalId(nationalId) == null) {
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
+			return;
+		}
+
+		String name = ConsoleInput.readText(Prompt.STUDENT_NAME);
+		int age = ConsoleInput.readInt(Prompt.STUDENT_AGE);
+		double grade = ConsoleInput.readDouble(Prompt.STUDENT_GRADE);
+
+		if (studentService.updateStudent(nationalId, name, age, grade)) {
+			System.out.println(SuccessMessage.STUDENT_UPDATED);
+		} else {
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
+		}
+	}
+
+	private void deleteStudent() {
+		String nationalId = readValidNationalId();
+		Student student = studentService.findStudentByNationalId(nationalId);
+
+		if (student == null) {
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
+			return;
+		}
+
+		System.out.println(formatStudent(student));
+		String confirmation = ConsoleInput.readText(Prompt.DELETE_CONFIRMATION);
+
+		if (confirmation.equalsIgnoreCase("Y")) {
+			if (studentService.deleteStudent(nationalId)) {
+				System.out.println(SuccessMessage.STUDENT_DELETED);
+			} else {
+				System.out.println(ErrorMessage.DATA_NOT_FOUND);
+			}
+		} else if (confirmation.equalsIgnoreCase("N")) {
+			System.out.println(SuccessMessage.DELETE_CANCELLED);
+		} else {
+			System.out.println(ErrorMessage.INVALID_INPUT);
+		}
+	}
+
+	private void showStudentCourses() {
+		String nationalId = readValidNationalId();
+		Student student = studentService.findStudentByNationalId(nationalId);
+
+		if (student == null) {
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
+			return;
+		}
+
+		List<Course> courses = studentService.getStudentCourses(nationalId);
+
+		if (courses.isEmpty()) {
+			System.out.println(ErrorMessage.DATA_NOT_FOUND);
+			return;
+		}
+
+		System.out.println("\nCourses registered by " + student.getName());
+		for (Course course : courses) {
+			System.out.println("- " + course.getCourseCode() + " : " + course.getCourseName());
+		}
+	}
+
+	/**
+	 * Keeps asking for the national ID until a valid one is entered
+	 */
+	private String readValidNationalId() {
+		while (true) {
+			try {
+				return StudentValidation.getValidNationalId(ConsoleInput.readText(Prompt.NATIONAL_ID));
+			} catch (ValidationException e) {
+				System.out.println(e.getMessage());
+			}
+		}
+	}
+
+	private void printStudents(List<Student> students) {
+		for (Student student : students) {
+			System.out.println(formatStudent(student));
+			System.out.println("-------------------------");
+		}
+	}
+
+	/**
+	 * Builds the student details with the grade level and status.
+	 */
+	private String formatStudent(Student student) {
+		StringBuilder info = new StringBuilder();
+		info.append("Student information: \n").append("National ID: ").append(student.getNationalId())
+				.append("\nName: ").append(student.getName()).append("\nAge: ").append(student.getAge())
+				.append("\nGrade: ").append(student.getGrade()).append("\nGrade Level: ")
+				.append(studentService.getGradeLevel(student.getGrade())).append("\nStatus: ")
+				.append(studentService.studentStatus(student.getGrade()));
+		return info.toString();
+	}
+
+	private void printMenu() {
 		System.out.println("\n======================================");
 		System.out.println("       STUDENT MANAGEMENT SYSTEM");
 		System.out.println("======================================");
@@ -251,7 +231,5 @@ public class StudentController {
 		System.out.println("5. Delete Student");
 		System.out.println("6. View Student Courses");
 		System.out.println("0. Back to Main Menu");
-		System.out.print("\nEnter your choice: ");
 	}
-
 }

@@ -36,6 +36,8 @@ public final class Messages {
 		// General Errors
 		public static final String INVALID_INPUT = "Invalid input";
 
+		public static final String INVALID_NUMBER = "Please enter a valid number";
+
 		public static final String UNEXPECTED_ERROR = "An unexpected error occurred";
 
 		public static final String CONFIG_ERROR = "Configuration loading failed";
@@ -59,5 +61,47 @@ public final class Messages {
 		public static final String COURSE_CODE_REQUIRED = "Course code is required";
 
 		public static final String COURSE_NAME_REQUIRED = "Course name is required";
+	}
+
+	/**
+	 * Messages shown when an operation completes.
+	 */
+	public static final class SuccessMessage {
+
+		private SuccessMessage() {
+		}
+
+		// Student Messages
+		public static final String STUDENT_ADDED = "Student added successfully!";
+
+		public static final String STUDENT_SAVED_TO_FILE = "Database is not available. Student saved to the backup file";
+
+		public static final String STUDENT_UPDATED = "Student updated successfully!";
+
+		public static final String STUDENT_DELETED = "Student deleted successfully!";
+
+		public static final String DELETE_CANCELLED = "Delete operation cancelled";
+	}
+
+	/**
+	 * Texts shown before reading input from the user.
+	 */
+	public static final class Prompt {
+
+		private Prompt() {
+		}
+
+		public static final String MENU_CHOICE = "\nEnter your choice: ";
+
+		public static final String DELETE_CONFIRMATION = "\nAre you sure you want to delete this student? (Y/N): ";
+
+		// Student Prompts
+		public static final String NATIONAL_ID = "Enter National ID: ";
+
+		public static final String STUDENT_NAME = "Enter student name: ";
+
+		public static final String STUDENT_AGE = "Enter student age: ";
+
+		public static final String STUDENT_GRADE = "Enter student grade: ";
 	}
 }

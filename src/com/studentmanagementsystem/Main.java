@@ -45,7 +45,7 @@ public class Main {
 				switch (option) {
 				case 1:
 					logger.info("Opening Student Management menu");
-				    studentController.showStudentMenu();
+				    studentController.showMenu();
 					break;
 				case 2:
 					logger.info("Opening Course Management menu");
