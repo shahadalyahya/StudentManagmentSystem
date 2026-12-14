@@ -7,7 +7,9 @@
 			<PatternLayout
 				pattern="%d{yyyy-MM-dd HH:mm:ss} %-5level %c{1} - %msg%n" />
 		</File>
+		<!-- Only errors on the console, so logs do not mix with the menus -->
 		<Console name="ConsoleAppender" target="SYSTEM_OUT">
+			<ThresholdFilter level="error" onMatch="ACCEPT" onMismatch="DENY" />
 			<PatternLayout
 				pattern="%d{yyyy-MM-dd HH:mm:ss} %-5level %c{1} - %msg%n" />
 		</Console>
