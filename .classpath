@@ -7,13 +7,12 @@
 	</classpathentry>
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="src" path="resources"/>
-	<classpathentry kind="lib" path="D:/Training/Workspaces/ThirdWeek/StudentManagmentSystem/lib/log4j-api-2.26.1.jar"/>
-	<classpathentry kind="lib" path="D:/Training/Workspaces/ThirdWeek/StudentManagmentSystem/lib/log4j-core-2.26.1.jar"/>
-	<classpathentry kind="lib" path="D:/Training/Workspaces/ThirdWeek/StudentManagmentSystem/lib/mssql-jdbc-13.6.0.jre8.jar">
+	<classpathentry kind="lib" path="lib/log4j-api-2.26.1.jar"/>
+	<classpathentry kind="lib" path="lib/log4j-core-2.26.1.jar"/>
+	<classpathentry kind="lib" path="lib/mssql-jdbc-13.6.0.jre8.jar">
 		<attributes>
-			<attribute name="org.eclipse.jdt.launching.CLASSPATH_ATTR_LIBRARY_PATH_ENTRY" value="D:/Training/Workspaces/ThirdWeek/StudentManagmentSystem/lib/auth"/>
+			<attribute name="org.eclipse.jdt.launching.CLASSPATH_ATTR_LIBRARY_PATH_ENTRY" value="StudentManagmentSystem/lib/auth"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="lib" path="D:/Training/Workspaces/ThirdWeek/StudentManagmentSystem/lib/ojdbc8.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
