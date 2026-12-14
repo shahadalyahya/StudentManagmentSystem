@@ -16,22 +16,14 @@ public final class Messages {
 		private ErrorMessage() {
 		}
 
-		// File Errors
-		public static final String FILE_ERROR = "Unable to read or write the students file";
-
 		// Database Errors
 		public static final String DATABASE_ERROR = "Database operation failed";
 
-		public static final String DATABASE_CONNECTION_ERROR = "Database connection failed";
+		// File Errors
+		public static final String FILE_ERROR = "Unable to read or write the students file";
 
 		// Data Errors
 		public static final String DATA_NOT_FOUND = "Requested data was not found";
-
-		public static final String DATA_INSERT_ERROR = "Failed to insert data";
-
-		public static final String DATA_UPDATE_ERROR = "Failed to update data";
-
-		public static final String DATA_DELETE_ERROR = "Failed to delete data";
 
 		// General Errors
 		public static final String INVALID_INPUT = "Invalid input";
@@ -43,8 +35,6 @@ public final class Messages {
 		public static final String CONFIG_ERROR = "Configuration loading failed";
 
 		public static final String DATA_ALREADY_EXISTS = "Data already exists";
-
-		public static final String FILE_OPERATION_ERROR = "File operation failed";
 
 		// Student Validation Errors
 		public static final String NATIONAL_ID_REQUIRED = "National ID is required";
