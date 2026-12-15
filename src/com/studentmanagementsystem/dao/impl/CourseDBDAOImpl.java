@@ -188,9 +188,6 @@ public class CourseDBDAOImpl implements CourseDAO {
 		}
 	}
 
-	/**
-	 * Creates a course from the current row of the result set
-	 */
 	@Override
 	public List<Student> getStudentsByCourse(String courseCode) {
 
