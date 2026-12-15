@@ -1,0 +1,19 @@
+
+# Java compiled files
+*.class
+bin/
+build/
+
+# Eclipse
+.metadata/
+
+# Logs
+logs/
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Web Application generated files
+StudentMangmentWebApp/build/
