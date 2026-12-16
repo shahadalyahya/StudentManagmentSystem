@@ -6,34 +6,48 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import com.google.gson.Gson;
+import com.studentmanagmentsystem.model.Student;
+import com.studentmanagmentsystem.service.StudentService;
 
 @WebServlet(urlPatterns = "/students")
 public class StudentServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
+	private StudentService studentService = new StudentService();
+	private static final Gson gson = new Gson();
+	private static final Logger logger = LogManager.getLogger(StudentServlet.class);
 
 	@Override
 	public void init() throws ServletException {
 		System.out.println("StudentServlet Initialized!");
 	}
 
+	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-		response.setContentType("text/html");
+		response.setContentType("application/json");
 		response.setCharacterEncoding("UTF-8");
 
-		response.getWriter().println("<h1>Student Management System</h1>");
-		response.getWriter().println("<p>Welcome to our Web Application!</p>");
-	}
+		try {
+			List<Student> students = studentService.getAllStudents();
+			String json = gson.toJson(students);
 
-	protected void doPost(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
+			response.setStatus(HttpServletResponse.SC_OK);
+			response.getWriter().write(json);
 
-		response.setContentType("text/html");
-		response.setCharacterEncoding("UTF-8");
+			logger.info("Successfully retrieved all students");
 
-		response.getWriter().println("<h1>Student Management System</h1>");
-		response.getWriter().println("<p>Post Method!</p>");
+		} catch (Exception e) {
+			logger.error("Failed to retrieve students", e);
+			response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+			response.getWriter().write("{\"error\":\"Unable to retrieve students\"}");
+		}
 	}
 
 }
