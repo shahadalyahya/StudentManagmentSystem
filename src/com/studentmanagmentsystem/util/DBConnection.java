@@ -10,6 +10,13 @@ public class DBConnection {
 	private static final String URL = ConfigLoader.getProperty("database.url");
 
 	public static Connection getConnection() throws SQLException {
+		
+		 try {
+		        Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+		    } catch (ClassNotFoundException e) {
+		        throw new SQLException("SQL Server JDBC Driver not found", e);
+		    }
+
 		return DriverManager.getConnection(URL);
 	}
 }
