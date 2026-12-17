@@ -52,7 +52,10 @@ public class StudentServlet extends HttpServlet {
 			if (path == null || path.equals("/")) {
 				getAllStudents(request, response);
 
-			} else {
+			}  else if (!path.substring(1).contains("/")) {
+				getStudentByNationalId(request, response);
+
+			}else {
 				response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 				response.getWriter().write("{\"error\":\"Invalid request path\"}");
 			}
@@ -82,6 +85,30 @@ public class StudentServlet extends HttpServlet {
 		response.getWriter().write(gson.toJson(students));
 
 		logger.info("Successfully retrieved all students");
+	}
+	
+	/**
+	 * Retrieves a specific student using the national ID and writes the student
+	 * details in JSON
+	 */
+	private void getStudentByNationalId(HttpServletRequest request, HttpServletResponse response) throws Exception {
+
+		String nationalId = request.getPathInfo().substring(1);
+
+		Student student = studentService.findStudentByNationalId(nationalId);
+
+		if (student == null) {
+
+			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+			response.getWriter().write("{\"error\":\"Student not found\"}");
+
+		} else {
+
+			response.setStatus(HttpServletResponse.SC_OK);
+			response.getWriter().write(gson.toJson(student));
+
+			logger.info("Successfully retrieved student: {}", nationalId);
+		}
 	}
 
 }
