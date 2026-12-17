@@ -12,6 +12,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.google.gson.Gson;
+import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.service.StudentService;
 
@@ -50,10 +51,16 @@ public class StudentServlet extends HttpServlet {
 		try {
 
 			if (path == null || path.equals("/")) {
-				getAllStudents(request, response);
 
-			}  else if (!path.substring(1).contains("/")) {
-				getStudentByNationalId(request, response);
+			    getAllStudents(request, response);
+
+			} else if (path.startsWith("/courses/")) {
+
+			    getStudentCourses(request, response);
+
+			} else if (!path.substring(1).contains("/")) {
+
+			    getStudentByNationalId(request, response);
 
 			}else {
 				response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -109,6 +116,24 @@ public class StudentServlet extends HttpServlet {
 
 			logger.info("Successfully retrieved student: {}", nationalId);
 		}
+	}
+	
+	/**
+	 * Retrieves all courses registered by a student
+	 * and writes them to the HTTP response in JSON format.
+	 */
+	private void getStudentCourses(HttpServletRequest request, HttpServletResponse response)
+	        throws Exception {
+
+	    String path = request.getPathInfo();
+	    String nationalId = path.substring("/courses/".length());
+
+	    List<Course> courses = studentService.getStudentCourses(nationalId);
+
+	    response.setStatus(HttpServletResponse.SC_OK);
+	    response.getWriter().write(gson.toJson(courses));
+
+	    logger.info("Successfully retrieved courses for student: {}", nationalId);
 	}
 
 }
