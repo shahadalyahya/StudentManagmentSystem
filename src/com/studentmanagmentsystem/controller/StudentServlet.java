@@ -84,6 +84,42 @@ public class StudentServlet extends HttpServlet {
 	}
 
 	/**
+	 * Processes POST requests to add a new student. Reads student data from the
+	 * request body in JSON format and delegates the operation to the
+	 * StudentService
+	 *
+	 * @param request  the HTTP request containing student data
+	 * @param response the HTTP response containing the operation result
+	 * @throws ServletException if a servlet-related error occurs
+	 * @throws IOException      if an I/O error occurs
+	 */
+
+	@Override
+	protected void doPost(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		response.setContentType("application/json");
+		response.setCharacterEncoding("UTF-8");
+
+		logger.debug("Received POST request to add student");
+
+		try {
+			addStudent(request, response);
+
+		} catch (IllegalArgumentException e) {
+
+			logger.warn("Invalid student data: {}", e.getMessage());
+			response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+			response.getWriter().write("{\"error\":\"" + e.getMessage() + "\"}");
+
+		} catch (Exception e) {
+			logger.error("Failed to add student", e);
+			response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+			response.getWriter().write("{\"error\":\"Unable to add student\"}");
+		}
+	}
+
+	/**
 	 * Retrieves all students and writes them to the HTTP response in JSON
 	 */
 	private void getAllStudents(HttpServletRequest request, HttpServletResponse response) throws Exception {
@@ -134,6 +170,30 @@ public class StudentServlet extends HttpServlet {
 		response.getWriter().write(gson.toJson(courses));
 
 		logger.info("Successfully retrieved courses for student: {}", nationalId);
+	}
+
+	private void addStudent(HttpServletRequest request, HttpServletResponse response) throws Exception {
+
+		logger.debug("Reading student data from request body");
+
+		Student student = gson.fromJson(request.getReader(), Student.class);
+
+		if (student == null) {
+
+			logger.warn("Student data is missing from request body");
+			response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+			response.getWriter().write("{\"error\":\"Student data is required\"}");
+			return;
+		}
+
+		logger.info("Attempting to add student: {}", student.getNationalId());
+
+		studentService.addStudent(student);
+
+		response.setStatus(HttpServletResponse.SC_CREATED);
+		response.getWriter().write("{\"message\":\"Student added successfully\"}");
+
+		logger.info("Student added successfully: {}", student.getNationalId());
 	}
 
 }
