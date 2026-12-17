@@ -47,22 +47,24 @@ public class StudentServlet extends HttpServlet {
 		response.setCharacterEncoding("UTF-8");
 
 		String path = request.getPathInfo();
+		logger.debug("Received GET request for path: {}", path);
 
 		try {
 
 			if (path == null || path.equals("/")) {
 
-			    getAllStudents(request, response);
+				getAllStudents(request, response);
 
-			} else if (path.startsWith("/courses/")) {
+			} else if (path.equals("/courses")) {
 
-			    getStudentCourses(request, response);
+				getStudentCourses(request, response);
 
-			} else if (!path.substring(1).contains("/")) {
+			} else if (path.equals("/find")) {
 
-			    getStudentByNationalId(request, response);
+				getStudentByNationalId(request, response);
 
-			}else {
+			} else {
+				logger.warn("Unsupported student endpoint: {}", path);
 				response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 				response.getWriter().write("{\"error\":\"Invalid request path\"}");
 			}
@@ -93,19 +95,19 @@ public class StudentServlet extends HttpServlet {
 
 		logger.info("Successfully retrieved all students");
 	}
-	
+
 	/**
 	 * Retrieves a specific student using the national ID and writes the student
 	 * details in JSON
 	 */
 	private void getStudentByNationalId(HttpServletRequest request, HttpServletResponse response) throws Exception {
 
-		String nationalId = request.getPathInfo().substring(1);
-
+		String nationalId = request.getParameter("nationalId");
+		logger.debug("Attempting to retrieve student: {}", nationalId);
 		Student student = studentService.findStudentByNationalId(nationalId);
 
 		if (student == null) {
-
+			logger.warn("Student not found: {}", nationalId);
 			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 			response.getWriter().write("{\"error\":\"Student not found\"}");
 
@@ -117,23 +119,21 @@ public class StudentServlet extends HttpServlet {
 			logger.info("Successfully retrieved student: {}", nationalId);
 		}
 	}
-	
+
 	/**
-	 * Retrieves all courses registered by a student
-	 * and writes them to the HTTP response in JSON format.
+	 * Retrieves all courses registered by a student and writes them to the HTTP
+	 * response in JSON format.
 	 */
-	private void getStudentCourses(HttpServletRequest request, HttpServletResponse response)
-	        throws Exception {
+	private void getStudentCourses(HttpServletRequest request, HttpServletResponse response) throws Exception {
 
-	    String path = request.getPathInfo();
-	    String nationalId = path.substring("/courses/".length());
+		String nationalId = request.getParameter("nationalId");
+		logger.debug("Attempting to retrieve courses for student: {}", nationalId);
+		List<Course> courses = studentService.getStudentCourses(nationalId);
 
-	    List<Course> courses = studentService.getStudentCourses(nationalId);
+		response.setStatus(HttpServletResponse.SC_OK);
+		response.getWriter().write(gson.toJson(courses));
 
-	    response.setStatus(HttpServletResponse.SC_OK);
-	    response.getWriter().write(gson.toJson(courses));
-
-	    logger.info("Successfully retrieved courses for student: {}", nationalId);
+		logger.info("Successfully retrieved courses for student: {}", nationalId);
 	}
 
 }
