@@ -2,13 +2,18 @@ package com.studentmanagmentsystem.controller;
 
 import java.io.IOException;
 import java.util.List;
+
+import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.xml.bind.ValidationException;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.service.CourseService;
@@ -26,6 +31,11 @@ public class CoursesServlet extends HttpServlet {
     private final CourseService courseSr = new CourseService();
     private final Gson gson = new Gson();
     
+    private final String GetAllStudentsPattern = "/";
+    private final String GetDetailOfCourseByIDPattern = "/details";
+    private final String GetAllStudentsInCoursePattern = "/students";
+
+    
     
     /*--------------------------------------- GET Methods --------------------------------------- */
 
@@ -42,13 +52,13 @@ public class CoursesServlet extends HttpServlet {
         String path = req.getPathInfo();
         logger.debug("Received GET request for path: {}", path);
 
-        if (path == null || path.equals("/")) {
+        if (path == null || path.equals(GetAllStudentsPattern)) {
             getAllCourses(req, res);
 
-        } else if (path.equals("/details")) {
+        } else if (path.equals(GetDetailOfCourseByIDPattern)) {
             getCourseByCode(req, res);
 
-        } else if (path.equals("/students")) {
+        } else if (path.equals(GetAllStudentsInCoursePattern)) {
             getAllStudentInCourse(req, res);
             
         } else {
