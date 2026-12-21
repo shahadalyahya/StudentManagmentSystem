@@ -1,5 +1,55 @@
-@charset "UTF-8";
+body {
+    margin: 0;
+    background-color: #eef2f7;
+    font-family: Arial, sans-serif;
+    color: #1e293b;
+}
 
-h1{
-	color:red;
+.big-cheering {
+    width: 100%;
+    padding-top: 50px;
+    text-align: center;
+}
+
+.big-cheering h1 {
+    font-size: 32px;
+    color: #1e293b;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 40px;
+}
+
+.btn {
+    width: 150px;
+    padding: 30px 15px;
+    text-align: center;
+    text-decoration: none;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px #00000015;
+    transition: 0.3s;
+}
+
+.students {
+    background-color: #2563eb;
+}
+
+.courses {
+    background-color: #0d9488;
+}
+
+.btn:hover {
+    transform: translateY(-5px);
+    filter: brightness(0.9);
+}
+.btn i {
+    display: block;
+    font-size: 36px;
+    margin-bottom: 15px;
 }
