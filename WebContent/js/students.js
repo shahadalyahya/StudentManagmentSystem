@@ -1,63 +1,52 @@
-const studentsTableBody = document.getElementById("studentsTableBody");
-const message = document.getElementById("message");
-
-// Get all students using AJAX
 function getAllStudents() {
 
-    const xhr = new XMLHttpRequest();
+    $.ajax({
 
-xhr.open("GET", "../students", true);
-    xhr.onload = function() {
+        url: "/SM/students",
+        type: "GET",
+        dataType: "json",
 
-        if (xhr.status === 200) {
+        success: function(students) {
 
-            const students = JSON.parse(xhr.responseText);
-
-            studentsTableBody.innerHTML = "";
+            $("#studentsTableBody").empty();
 
             if (students.length === 0) {
-                message.textContent = "No students found";
+
+                $("#message").text("No students found");
                 return;
             }
 
-            message.textContent = "";
+            $("#message").text("");
 
-            students.forEach(function(student) {
+            $.each(students, function(index, student) {
 
-                const row = document.createElement("tr");
+                const row = $("<tr>");
 
-                const nationalIdCell = document.createElement("td");
-                nationalIdCell.textContent = student.nationalId;
+                row.append($("<td>").text(student.nationalId));
+                row.append($("<td>").text(student.name));
+                row.append($("<td>").text(student.age));
+                row.append($("<td>").text(student.grade));
 
-                const nameCell = document.createElement("td");
-                nameCell.textContent = student.name;
-
-                const ageCell = document.createElement("td");
-                ageCell.textContent = student.age;
-
-                const gradeCell = document.createElement("td");
-                gradeCell.textContent = student.grade;
-
-                row.appendChild(nationalIdCell);
-                row.appendChild(nameCell);
-                row.appendChild(ageCell);
-                row.appendChild(gradeCell);
-
-                studentsTableBody.appendChild(row);
+                $("#studentsTableBody").append(row);
 
             });
 
-        } else {
-            message.textContent = "Failed to load students";
+        },
+
+        error: function() {
+
+            $("#message").text("Failed to load students");
+
         }
-    };
 
-    xhr.onerror = function() {
-        message.textContent = "Connection error";
-    };
+    });
 
-    xhr.send();
 }
 
 // Load students when the page opens
-getAllStudents();
+
+$(document).ready(function() {
+
+    getAllStudents();
+
+});
