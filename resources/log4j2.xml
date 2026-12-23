@@ -7,7 +7,7 @@
 			<PatternLayout
 				pattern="%d{yyyy-MM-dd HH:mm:ss} %-5level %c{1} - %msg%n" />
 		</File>
-		<!-- Only errors on the console, so logs do not mix with the menus -->
+		<!-- Only errors on the Tomcat console, all logs are in the file -->
 		<Console name="ConsoleAppender" target="SYSTEM_OUT">
 			<ThresholdFilter level="error" onMatch="ACCEPT" onMismatch="DENY" />
 			<PatternLayout
