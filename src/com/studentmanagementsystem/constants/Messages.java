@@ -38,6 +38,13 @@ public final class Messages {
 
 		public static final String DATA_ALREADY_EXISTS = "Data already exists";
 
+		// Web Request Errors
+		public static final String INVALID_PATH = "Requested path was not found";
+
+		public static final String INVALID_JSON = "Request body is not valid JSON";
+
+		public static final String REQUEST_BODY_REQUIRED = "Request body is required";
+
 		// Student Validation Errors
 		public static final String NATIONAL_ID_REQUIRED = "National ID is required";
 
