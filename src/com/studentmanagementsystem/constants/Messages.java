@@ -19,6 +19,8 @@ public final class Messages {
 		// Database Errors
 		public static final String DATABASE_ERROR = "Database operation failed";
 
+		public static final String DATABASE_DRIVER_ERROR = "Database driver not found";
+
 		// File Errors
 		public static final String FILE_ERROR = "Unable to read or write the students file";
 
