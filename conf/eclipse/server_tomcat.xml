@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tomcat settings used by SM-Tomcat.launch, to run and debug the project
+  from Eclipse as a Java Application, without adding a server in Eclipse.
+
+  ${project.home} is the project folder, passed from the launch VM arguments.
+-->
+<Server port="8005" shutdown="SHUTDOWN">
+
+	<Listener className="org.apache.catalina.startup.VersionLoggerListener" />
+	<Listener className="org.apache.catalina.core.JreMemoryLeakPreventionListener" />
+	<Listener className="org.apache.catalina.core.ThreadLocalLeakPreventionListener" />
+
+	<Service name="Catalina">
+
+		<!-- Application port: http://localhost:8080/SM -->
+		<Connector port="8080" protocol="HTTP/1.1" connectionTimeout="20000" URIEncoding="UTF-8" />
+
+		<Engine name="Catalina" defaultHost="localhost">
+
+			<!-- Only this project is deployed, not the default Tomcat applications -->
+			<Host name="localhost" appBase="webapps" autoDeploy="false" deployOnStartup="false">
+
+				<Context path="/SM" docBase="${project.home}/WebContent" reloadable="false" />
+
+			</Host>
+		</Engine>
+	</Service>
+</Server>
