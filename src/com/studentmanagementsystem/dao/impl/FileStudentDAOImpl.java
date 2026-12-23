@@ -35,7 +35,11 @@ public class FileStudentDAOImpl implements StudentDAO {
 
 	private static final int FIELDS_COUNT = 4;
 
-	private final Path filePath = Paths.get(ConfigLoader.getProperty(ConfigKeys.STUDENT_FILE_PATH));
+	// The path in the config file is relative to the Tomcat folder, because the
+	// working folder of Tomcat can be a system folder without write access
+	private final Path filePath = Paths
+			.get(System.getProperty(ConfigKeys.SERVER_BASE_FOLDER, ConfigKeys.CURRENT_FOLDER))
+			.resolve(ConfigLoader.getProperty(ConfigKeys.STUDENT_FILE_PATH));
 
 	@Override
 	public void addStudent(Student student) {
