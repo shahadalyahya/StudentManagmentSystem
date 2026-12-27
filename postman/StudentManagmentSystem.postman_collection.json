@@ -1,0 +1,311 @@
+{
+  "info": {
+    "_postman_id": "6a86c0a9-51f7-4430-b8fc-11bba1ce1951",
+    "name": "StudentManagmentSystem",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60858977",
+    "_collection_link": "https://go.postman.co/collection/60858977-6a86c0a9-51f7-4430-b8fc-11bba1ce1951?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Courses",
+      "item": [
+        {
+          "name": "Delete course",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update course",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"courseName\":\"Art\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/courses?code=123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "123"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add course",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"courseCode\":\"JAVA102\",\r\n    \"courseName\":\"adad\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/courses/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all students in course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses/students?code=DS201",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "students"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "DS201"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find course by code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses/details?code=DS201",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "details"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "DS201"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Student",
+      "item": [
+        {
+          "name": "getAllStudents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/students",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "students"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getStudentByNationalId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/students/find?nationalId=1000000001",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "students",
+                "find"
+              ],
+              "query": [
+                {
+                  "key": "nationalId",
+                  "value": "1000000001"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getStudentCourses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/students/courses?nationalId=1000000001",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "students",
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "nationalId",
+                  "value": "1000000001"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "addStudent",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n\"nationalId\": \"1234123412\",\r\n\"name\":\"maha\",\r\n\"age\": 22,\r\n\"grade\": 95.99\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL}}/students",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "students"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "updateStudent",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"sa\",\r\n    \"age\": 22,\r\n    \"grade\": 95.99,\r\n    \"nationalId\": \"1234567890\",\r\n    \"courses\": []\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL}}/students/find?nationalId=1212121212",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "students",
+                "find"
+              ],
+              "query": [
+                {
+                  "key": "nationalId",
+                  "value": "1212121212"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DeleteStudent",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{URL}}/students/?nationalId=1234567890",
+              "host": [
+                "{{URL}}"
+              ],
+              "path": [
+                "students",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "nationalId",
+                  "value": "1234567890"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "URL",
+      "value": ""
+    }
+  ]
+}
