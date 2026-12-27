@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<launchConfiguration type="org.eclipse.jdt.launching.localJavaApplication">
+    <stringAttribute key="bad_container_name" value="\StudentManagmentSystem\SM-Tomcat.launch"/>
+    <booleanAttribute key="org.eclipse.debug.core.ATTR_FORCE_SYSTEM_CONSOLE_ENCODING" value="false"/>
+    <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_PATHS">
+        <listEntry value="/StudentManagmentSystem"/>
+    </listAttribute>
+    <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_TYPES">
+        <listEntry value="4"/>
+    </listAttribute>
+    <booleanAttribute key="org.eclipse.jdt.launching.ATTR_ATTR_USE_ARGFILE" value="false"/>
+    <booleanAttribute key="org.eclipse.jdt.launching.ATTR_SHOW_CODEDETAILS_IN_EXCEPTION_MESSAGES" value="false"/>
+    <booleanAttribute key="org.eclipse.jdt.launching.ATTR_USE_CLASSPATH_ONLY_JAR" value="false"/>
+    <booleanAttribute key="org.eclipse.jdt.launching.ATTR_USE_START_ON_FIRST_THREAD" value="true"/>
+    <stringAttribute key="org.eclipse.jdt.launching.MAIN_TYPE" value="org.apache.catalina.startup.Bootstrap"/>
+    <stringAttribute key="org.eclipse.jdt.launching.MODULE_NAME" value="StudentManagmentSystem"/>
+    <stringAttribute key="org.eclipse.jdt.launching.PROGRAM_ARGUMENTS" value="-config &quot;${project_loc:StudentManagmentSystem}/conf/eclipse/server_tomcat.xml&quot; start"/>
+    <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="StudentManagmentSystem"/>
+    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-Dcatalina.home=&quot;D:\03-Tools\apache-tomcat-9.0.123&quot;&#13;&#10;-Dcatalina.base=&quot;D:\03-Tools\apache-tomcat-9.0.123&quot;&#13;&#10;-Djava.io.tmpdir=&quot;D:\03-Tools\apache-tomcat-9.0.123\temp&quot;&#13;&#10;-Dproject.home=&quot;${project_loc:StudentManagmentSystem}&quot;&#13;&#10;-Djava.library.path=&quot;${project_loc:StudentManagmentSystem}\lib\auth&quot;"/>
+</launchConfiguration>
