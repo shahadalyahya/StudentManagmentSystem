@@ -1,4 +1,3 @@
-
 package com.studentmanagmentsystem.service;
 
 import java.util.List;
@@ -13,81 +12,105 @@ import com.studentmanagmentsystem.model.Course;
 import com.studentmanagmentsystem.model.Student;
 import com.studentmanagmentsystem.validation.CourseValidation;
 
+import com.studentmanagmentsystem.exception.CourseExceptionHandler.CourseNotFoundException;
+import com.studentmanagmentsystem.exception.CourseExceptionHandler.DuplicateCourseException;
+import com.studentmanagmentsystem.exception.CourseExceptionHandler.ValidationException;
+
 public class CourseService {
 
-	private static final Logger logger = LogManager.getLogger(CourseService.class);
-	private CourseDAO courseDAO = new CourseDBDAOImpl();
+    private static final Logger logger = LogManager.getLogger(CourseService.class);
+
+    private final CourseDAO courseDAO = new CourseDBDAOImpl();
+
+    public void addCourse(Course course) throws Exception {
+
+        logger.debug("Starting course addition");
+
+        CourseValidation.validateCourse(course);
+
+        if (courseDAO.findCourseByCode(course.getCourseCode()) != null) {
+            logger.warn("Cannot add course. Course already exists: {}", course.getCourseCode());
+            throw new DuplicateCourseException(ErrorMessage.DATA_ALREADY_EXISTS);
+        }
+
+        courseDAO.addCourse(course);
+
+        logger.info("Course added successfully: {}",course.getCourseCode());
+    }
 
 
-	public void addCourse(Course course) throws Exception{
+    public List<Course> getAllCourses() throws Exception {
 
-		logger.debug("Starting course addition");
-		CourseValidation.validateCourse(course);
+        logger.debug("Retrieving all courses");
 
-		if (courseDAO.findCourseByCode(course.getCourseCode()) != null) {
-			logger.warn("Cannot add course. Course already exists: {}", course.getCourseCode());
-			throw new IllegalArgumentException(ErrorMessage.DATA_ALREADY_EXISTS);
-		}
+        List<Course> courses = courseDAO.getAllCourses();
 
-		courseDAO.addCourse(course);
-		logger.info("Course added successfully: {}", course.getCourseCode());
-	}
+        logger.info("Retrieved {} courses successfully", courses.size());
 
-	public List<Course> getAllCourses() throws Exception{
+        return courses;
+    }
 
-		logger.debug("Retrieving all courses.");
-		List<Course> courses = courseDAO.getAllCourses();
-		logger.info("Retrieved {} courses successfully.", courses.size());
-		return courses;
-	}
 
-	/**
-	 * Finds a course by its unique course code.
-	 *
-	 * @param courseCode the unique code of the course
-	 * @return the matching course, or null if not found
-	 */
-	public Course findCourseByCode(String courseCode) throws Exception{
+    public Course findCourseByCode(String courseCode) throws Exception {
 
-		CourseValidation.validateCourseCode(courseCode);
-		logger.debug("Searching for course: {}", courseCode);
+        CourseValidation.validateCourseCode(courseCode);
 
-		Course course = courseDAO.findCourseByCode(courseCode);
+        logger.debug("Searching for course: {}", courseCode);
 
-		if (course == null) {
-			logger.warn("Course not found: {}", courseCode);
-		} else {
-			logger.info("Course retrieved successfully: {}", courseCode);
-		}
+        Course course = courseDAO.findCourseByCode(courseCode);
 
-		return course;
-	}
+        if (course == null) {
 
-	public void updateCourse(String courseCode, String name) throws Exception{
+            logger.warn("Course not found: {}", courseCode);
 
-		logger.info("Entering updateCourse method");
-		CourseValidation.validateCourseCode(courseCode);
-		logger.debug("Course code validated successfully: {}", courseCode);
-		courseDAO.updateCourse(courseCode, name);
-		logger.info("Exiting updateCourse method");
-	}
+            throw new CourseNotFoundException("Course not found");
+        }
 
-	public void deleteCourse(String courseCode) throws Exception{
+        logger.info("Course retrieved successfully: {}", courseCode);
 
-		logger.info("Entering deleteCourse method");
-		CourseValidation.validateCourseCode(courseCode);
-		logger.debug("Course code validated successfully: {}", courseCode);
-		courseDAO.deleteCourse(courseCode);
-		logger.info("Exiting deleteCourse method");
-	}
-	
-	
-	public List<Student> retriveCourseStudents(String courseCode)throws Exception{
-		logger.info("Entering retriveCourseStudents method");
-		CourseValidation.validateCourseCode(courseCode);
-		logger.debug("Course code validated successfully: {}", courseCode);
-		List<Student> students = courseDAO.retriveCourseStudents(courseCode);
-		logger.info("Exiting retriveCourseStudents method");
-		return students;
-	}
+        return course;
+    }
+
+
+    public void updateCourse(String courseCode, String name) throws Exception {
+
+        logger.debug("Attempting to update course: {}", courseCode);
+
+        findCourseByCode(courseCode);
+
+        if (name == null || name.trim().isEmpty()) {
+
+            throw new ValidationException("Course name is required");
+        }
+
+        courseDAO.updateCourse(courseCode, name);
+
+        logger.info("Course updated successfully: {}", courseCode);
+    }
+
+
+    public void deleteCourse(String courseCode) throws Exception {
+
+        logger.debug("Attempting to delete course: {}", courseCode);
+
+        findCourseByCode(courseCode);
+
+        courseDAO.deleteCourse(courseCode);
+
+        logger.info("Course deleted successfully: {}", courseCode);
+    }
+
+
+    public List<Student> retriveCourseStudents(String courseCode) throws Exception {
+
+        logger.debug("Retrieving students for course: {}", courseCode);
+
+        findCourseByCode(courseCode);
+
+        List<Student> students = courseDAO.retriveCourseStudents(courseCode);
+
+        logger.info("Retrieved {} students for course: {}", students.size(), courseCode);
+
+        return students;
+    }
 }
